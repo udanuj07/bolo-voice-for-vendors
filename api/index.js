@@ -4,6 +4,7 @@
 //   POST /api/schemes              {profile}         -> matching government schemes
 //   PUT  /api/sync                 {code, entries, profile}  -> cloud backup
 //   GET  /api/sync?code=...        -> restore a backup
+//   POST /api/admin {password}     -> admin token (needs ADMIN_PASSWORD env var); GET with Bearer token -> stats
 //   GET  /api/statement?id=...     -> lender-facing income statement (HTML, or &format=json)
 // Storage is Upstash Redis (Vercel Marketplace) when its env vars exist. Without it,
 // parse and schemes still work and backup endpoints answer 503 instead of pretending to save.
@@ -102,6 +103,22 @@ async function readBody(req) {
   });
 }
 
+// ---- admin login: password in ADMIN_PASSWORD env var, signed 8-hour token, nothing stored ----
+const ADMIN_PW = process.env.ADMIN_PASSWORD || '';
+const ADMIN_KEY = process.env.ADMIN_SECRET || ADMIN_PW;
+const sign = s => crypto.createHmac('sha256', ADMIN_KEY).update(s).digest('base64url');
+function makeToken() { const p = Buffer.from(JSON.stringify({ r: 'admin', exp: Date.now() + 8 * 3600 * 1000 })).toString('base64url'); return p + '.' + sign(p); }
+function checkToken(tok) {
+  if (!ADMIN_PW || typeof tok !== 'string' || !tok.includes('.')) return false;
+  const [p, s] = tok.split('.'); const e = sign(p);
+  if (!s || s.length !== e.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(e))) return false;
+  try { return JSON.parse(Buffer.from(p, 'base64url').toString()).exp > Date.now(); } catch (x) { return false; }
+}
+function samePw(a) {
+  const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(ADMIN_PW).digest();
+  return crypto.timingSafeEqual(x, y);
+}
+
 async function handler(req, res) {
   if (req.method === 'OPTIONS') return send(res, 204, '', 'text/plain');
   const u = new URL(req.url, 'http://x');
@@ -109,7 +126,21 @@ async function handler(req, res) {
   const q = k => (req.query && req.query[k]) || u.searchParams.get(k);
   try {
     if (route === 'health') {
-      return send(res, 200, { ok: true, service: 'bolo', version: VERSION, storage: DURABLE ? 'durable' : 'none', schemes: Schemes.SCHEMES.length, time: new Date().toISOString() });
+      return send(res, 200, { ok: true, service: 'bolo', version: VERSION, storage: DURABLE ? 'durable' : 'none', schemes: Schemes.SCHEMES.length, admin: !!ADMIN_PW, time: new Date().toISOString() });
+    }
+    if (route === 'admin') {
+      if (!ADMIN_PW) return send(res, 503, { error: 'Admin login is not set up on this server yet.', configured: false });
+      if (req.method === 'POST') {
+        const b = await readBody(req);
+        if (!b.password || !samePw(b.password)) { await new Promise(r => setTimeout(r, 700)); return send(res, 401, { error: 'Wrong password.' }); }
+        return send(res, 200, { ok: true, token: makeToken(), expiresInHours: 8 });
+      }
+      const auth = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      if (!checkToken(auth)) return send(res, 401, { error: 'Sign in again.' });
+      const cats = {}; Schemes.SCHEMES.forEach(s => { cats[s.c] = (cats[s.c] || 0) + 1; });
+      let backups = null;
+      if (DURABLE) { try { backups = await redis(['DBSIZE']); } catch (e) { backups = null; } }
+      return send(res, 200, { ok: true, version: VERSION, storage: DURABLE ? 'durable' : 'none', schemes: Schemes.SCHEMES.length, categories: cats, storedKeys: backups, node: process.version, time: new Date().toISOString() });
     }
     if (route === 'parse') {
       if (req.method !== 'POST') return send(res, 405, { error: 'Use POST with {"text": "..."}' });
@@ -163,7 +194,7 @@ async function handler(req, res) {
       if (q('format') === 'json') return send(res, 200, s);
       return send(res, 200, statementPage(s), 'text/html; charset=utf-8');
     }
-    return send(res, 404, { error: 'Unknown route', routes: ['health', 'parse', 'schemes', 'sync', 'statement'] });
+    return send(res, 404, { error: 'Unknown route', routes: ['health', 'parse', 'schemes', 'admin', 'sync', 'statement'] });
   } catch (e) {
     console.error('bolo api error:', e && e.message);
     return send(res, 500, { error: 'Server error' });
