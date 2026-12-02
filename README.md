@@ -22,7 +22,8 @@ Millions of vendors track money in their heads or on scraps of paper. They do no
 | Daily summary | Today's sales, expenses and profit, spoken aloud in Hindi or English |
 | 7-day chart | Sales versus expenses, plus best sellers |
 | Income statement | Self-declared statement with period, totals, average daily profit and an estimated monthly profit, copyable as text or CSV |
-| Scheme finder | 16 central schemes matched to age, occupation, area, gender and household details |
+| Languages | The whole interface switches language with the voice language: Hindi in full, and the main screens in Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam and Punjabi (English fallback for the rest) |
+| Scheme finder | 59 central schemes in 8 categories (business, farming, health, home, education, skills, insurance and pension, food and support), matched to age, occupation, area, gender, caste/minority/disability and household details. State schemes vary and are not listed |
 | Accuracy tracking | Mark each entry correct or wrong. The Impact tab turns this into a parsing accuracy figure for pilots |
 | Earnings model | Adjustable calculator for subscription and loan-referral revenue |
 | Cloud backup | Optional. Back up the khata with a private Bolo code and restore it on another phone |
