@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bolo · Speak. It writes it down.</title>
 <meta name="description" content="Voice-first bookkeeping and government scheme finder for street vendors and small shopkeepers in India.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a84ff'/%3E%3Cstop offset='.5' stop-color='%23bf5af2'/%3E%3Cstop offset='1' stop-color='%23ff375f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='25' y='12' width='14' height='26' rx='7' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M16 30a16 16 0 0 0 32 0M32 46v8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -333,7 +336,7 @@ body{min-height:100vh}
 .lcard h1{font-size:26px;letter-spacing:-.03em;text-align:center;margin:0}
 .lcard .lp{text-align:center;color:var(--muted);font-size:15px;margin:-6px 0 0}
 .lcard .seg{align-self:center}
-.lcard form,.lf{display:flex;flex-direction:column;gap:12px}.lcard form[hidden],.lf[hidden]{display:none}.llinks{display:flex;flex-direction:column;gap:2px;align-items:center}.llinks .lnk[hidden]{display:none}.demo{font-size:13px;color:var(--text-warning,#9a6700);background:rgba(255,193,7,.14);border-radius:12px;padding:10px 12px;text-align:center}
+.lcard .chk{display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;font-size:14px;color:var(--ink);text-align:left}.lcard .chk input{width:18px;height:18px;padding:0;flex:none}.lcard .chk span{flex:1;min-width:0}body:has(#login:not([hidden])) .sheet{z-index:96}body:has(#login:not([hidden])) #back{z-index:95}.lcard form,.lf{display:flex;flex-direction:column;gap:12px}.lcard form[hidden],.lf[hidden]{display:none}.llinks{display:flex;flex-direction:column;gap:2px;align-items:center}.llinks .lnk[hidden]{display:none}.demo{font-size:13px;color:var(--text-warning,#9a6700);background:rgba(255,193,7,.14);border-radius:12px;padding:10px 12px;text-align:center}
 .lcard select{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px 14px;width:100%;appearance:none;-webkit-appearance:none}.lcard input,.lcard select.x{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px 14px;width:100%;min-width:0}
 .lcard input:focus,.lcard select:focus{outline:none;border-color:var(--accent);background:var(--card)}
 .lcard .btn{justify-content:center;padding:13px 20px}
@@ -425,6 +428,8 @@ body{min-height:100vh}
       <input type="email" id="suMail" placeholder="Email" aria-label="Email" autocomplete="email" autocapitalize="none" spellcheck="false">
       <input type="text" id="suId" placeholder="Choose a user ID" aria-label="Choose a user ID" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24">
       <input type="password" id="suPw" placeholder="Create password" aria-label="Create password" autocomplete="new-password">
+      <label class="chk"><input type="checkbox" id="suOk"><span>I agree to the privacy note</span></label>
+      <button class="lnk" type="button" id="suPriv">Read the privacy note</button>
       <div class="status" id="suSt" role="status" aria-live="polite"></div>
       <button class="btn" type="submit">Create account</button>
     </form>
@@ -455,6 +460,8 @@ body{min-height:100vh}
       <button class="lnk" type="button" data-go="login" data-in="signup forgot admin">Back to sign in</button>
       <button class="lnk" type="button" data-go="admin" data-in="login">Admin sign in</button>
       <button class="lnk" type="button" id="lGuest" data-in="login">Continue as guest</button>
+      <button class="lnk" type="button" id="lRestore" data-in="login">Restore from backup file</button>
+      <input type="file" id="lFile" accept=".json,application/json" hidden>
     </div>
     <p class="lfine" id="lFine">Your account and password stay on this phone. Nothing is sent to a server.</p>
   </div>
@@ -747,7 +754,13 @@ body{min-height:100vh}
   <div class="grab"></div>
   <header><h2 id="acTitle">Account</h2><button class="ib" data-close type="button" aria-label="Close"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></header>
   <div class="card"><div class="kv"><span>Name</span><span id="acName"></span></div><div class="kv"><span>Signed in as</span><span id="acRole"></span></div></div>
+  <div class="card" id="acMove" hidden><h3 style="margin:0 0 6px;font-size:16px">Move to another phone</h3><p class="hint" style="margin:0 0 12px">Your account and khata stay on this phone. Save a backup file to use them on another phone. Keep the file private.</p><button class="btn gray" id="acSave" type="button" style="width:100%;justify-content:center">Save backup file</button><div class="status" id="acSt" role="status" aria-live="polite"></div></div>
   <div style="display:flex;gap:10px;margin-top:16px"><button class="btn gray" id="acOut" type="button" style="flex:1;justify-content:center">Sign out</button></div>
+</aside>
+<aside class="sheet" id="privSheet" role="dialog" aria-modal="true" aria-labelledby="pvTitle" hidden>
+  <div class="grab"></div>
+  <header><h2 id="pvTitle">Privacy note</h2><button class="ib" data-close type="button" aria-label="Close"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></header>
+  <div class="card stack"><p class="hint" style="margin:0">Bolo keeps your account, card number, phone, email and khata on this phone. Nothing is sent to a server unless you turn on cloud backup.</p><p class="hint" style="margin:0">Your details are used only to create your account and to reset your password.</p><p class="hint" style="margin:0">If you turn on cloud backup, your khata is stored on the server under a private code that only you have.</p></div>
 </aside>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
   <div class="grab"></div>
@@ -1314,11 +1327,26 @@ function users(){
 }
 function saveUsers(u){sset(localStorage,'bolo.users',JSON.stringify(u));}
 function localUser(){const u=users();let p=sget(localStorage,'bolo.last');if(!p||!u[p]){const k=Object.keys(u);p=k.length===1?k[0]:null;}return p?Object.assign({phone:p},u[p]):null;}
-async function hashPw(pw,phone,salt){
-  const s=salt+':'+phone+':'+pw;
+const PB=150000;
+async function hashPw(pw,key,salt,v){
+  const s=salt+':'+key+':'+pw;
+  if(v===2){
+    const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt+':'+key),iterations:PB},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),256);
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
   catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h;}
 }
+async function makeSecret(pw,key){
+  const salt=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+  let v=2,hash;try{hash=await hashPw(pw,key,salt,2);}catch(e){v=1;hash=await hashPw(pw,key,salt,1);}
+  return {salt,hash,v};
+}
+async function checkSecret(pw,key,u){try{return (await hashPw(pw,key,u.salt,u.v===2?2:1))===u.hash;}catch(e){return false;}}
+function failGet(){try{return JSON.parse(sget(localStorage,'bolo.fail')||'{}')||{};}catch(e){return {};}}
+function lockLeft(k){const f=failGet()[k];return f&&f.until>Date.now()?Math.ceil((f.until-Date.now())/1000):0;}
+function failHit(k){const a=failGet(),f=a[k]||{n:0,until:0};f.n++;if(f.n%5===0)f.until=Date.now()+Math.min(900,30*Math.pow(2,f.n/5-1))*1000;a[k]=f;sset(localStorage,'bolo.fail',JSON.stringify(a));}
+function failClear(k){const a=failGet();delete a[k];sset(localStorage,'bolo.fail',JSON.stringify(a));}
 let LV='login';
 const VT={login:['Welcome back','Enter your user ID and password.'],signup:['Create account','Tell us who you are.'],forgot:['Reset password','We will send a code to your phone or email.'],admin:['Admin sign in','For people who manage Bolo.']};
 const VF={login:'fLogin',signup:'fSignup',forgot:'fForgot',admin:'fAdmin'};
@@ -1336,11 +1364,11 @@ function goView(v){
   BoloI18n.apply&&BoloI18n.apply();
 }
 function paintLogin(){goView(LV);}
-function showLogin(){$('#login').hidden=false;const last=sget(localStorage,'bolo.last');if(last&&!$('#liId').value)$('#liId').value=last;goView('login');}
+function showLogin(){$('#login').hidden=false;const last=sget(localStorage,'bolo.last');if(last&&!$('#liId').value)$('#liId').value=last;goView('login');const n=sget(sessionStorage,'bolo.note');if(n){sset(sessionStorage,'bolo.note',null);setStatus($('#liSt'),T(n));}}
 async function finishLogin(role,name){
   $('#login').hidden=true;
   const b=$('#acctBtn');b.hidden=false;b.textContent=(name||'B').trim().charAt(0).toUpperCase()||'B';
-  $('#t-admin').hidden=role!=='admin';
+  $('#t-admin').hidden=role!=='admin';acctPaint(role);
   $('#acName').textContent=name||'Guest';$('#acRole').textContent=role==='admin'?'Admin':role==='guest'?'Guest':'Vendor';
   if(role==='admin'){showTab('admin');loadAdmin();}else showTab(['khata','yojana','impact'].includes(location.hash.slice(1))?location.hash.slice(1):'khata');
   if(!$('#intro'))maybeTour();
@@ -1367,7 +1395,10 @@ $('#fLogin').addEventListener('submit',async e=>{
     if(!k||!pw){setStatus(st,T('Enter your user ID and password.'),true);return;}
     const u=all[k];
     if(!u){setStatus(st,T('No account with that user ID on this phone. Create one first.'),true);return;}
-    if(await hashPw(pw,k,u.salt)!==u.hash){setStatus(st,T('Wrong user ID or password.'),true);return;}
+    const wait=lockLeft(k);if(wait){setStatus(st,T('Too many tries. Wait {0} seconds.').replace('{0}',wait),true);return;}
+    if(!(await checkSecret(pw,k,u))){failHit(k);setStatus(st,T('Wrong user ID or password.'),true);return;}
+    failClear(k);
+    if(u.v!==2){try{Object.assign(u,await makeSecret(pw,k));saveUsers(all);}catch(x){}}
     sset(localStorage,'bolo.last',k);sset(localStorage,'bolo.sess','user');$('#liPw').value='';finishLogin('user',u.name||k);
   }finally{btn.disabled=false;}
 });
@@ -1381,13 +1412,13 @@ $('#fSignup').addEventListener('submit',async e=>{
     if(!/^[6-9]\d{9}$/.test(phone)){setStatus(st,T('Enter a 10-digit Indian mobile number.'),true);return;}
     if(!mailOk(mail)){setStatus(st,T('Enter a valid email address.'),true);return;}
     if(!idOk(id)){setStatus(st,T('User ID: 3 to 24 letters, numbers, dot or underscore.'),true);return;}
-    if(pw.length<4){setStatus(st,T('Password must be at least 4 characters.'),true);return;}
+    if(pw.length<6){setStatus(st,T('Password must be at least 6 characters.'),true);return;}
+    if(!$('#suOk').checked){setStatus(st,T('You must agree to the privacy note.'),true);return;}
     const all=users();
     if(all[id]){setStatus(st,T('That user ID is taken. Try another.'),true);return;}
     if(findBy(all,u=>u.phone,phone)||all[phone]){setStatus(st,T('An account with that phone number already exists. Sign in instead.'),true);return;}
     if(findBy(all,u=>u.email,mail)){setStatus(st,T('An account with that email already exists. Sign in instead.'),true);return;}
-    const salt=Math.random().toString(36).slice(2,10);
-    all[id]={name:id,type,card,phone,email:mail,salt,hash:await hashPw(pw,id,salt),made:Date.now()};saveUsers(all);
+    all[id]=Object.assign({name:id,type,card,phone,email:mail,made:Date.now(),consent:Date.now()},await makeSecret(pw,id));saveUsers(all);
     sset(localStorage,'bolo.last',id);sset(localStorage,'bolo.sess','user');$('#suPw').value='';finishLogin('user',id);
   }finally{btn.disabled=false;}
 });
@@ -1419,13 +1450,35 @@ $('#fForgot').addEventListener('submit',async e=>{
   if(Date.now()>FG.exp){setStatus(st,T('That code has expired. Request a new one.'),true);return;}
   if(FG.tries>=5){setStatus(st,T('Too many wrong codes. Request a new one.'),true);return;}
   if(otp!==FG.code){FG.tries++;setStatus(st,T('Wrong code. Try again.'),true);return;}
-  if(pw.length<4){setStatus(st,T('Password must be at least 4 characters.'),true);return;}
+  if(pw.length<6){setStatus(st,T('Password must be at least 6 characters.'),true);return;}
   const all=users(),u=all[FG.key];if(!u){setStatus(st,T('No account found with that phone number or email on this phone.'),true);return;}
-  u.salt=Math.random().toString(36).slice(2,10);u.hash=await hashPw(pw,FG.key,u.salt);delete u.legacy;saveUsers(all);
+  Object.assign(u,await makeSecret(pw,FG.key));delete u.legacy;saveUsers(all);failClear(FG.key);
   try{sset(localStorage,'bolo.user',null);}catch(x){}
   sset(localStorage,'bolo.last',FG.key);sset(localStorage,'bolo.sess','user');
   const nm=u.name||FG.key;FG.code=null;$('#fgPw').value='';$('#fgOtp').value='';finishLogin('user',nm);
 });
+
+// ---- move to another phone: backup file
+function acctPaint(role){$('#acMove').hidden=role!=='user';}
+$('#acSave').addEventListener('click',()=>{
+  const id=sget(localStorage,'bolo.last'),all=users(),st=$('#acSt');
+  if(!id||!all[id]){setStatus(st,T('That file is not a Bolo backup.'),true);return;}
+  const data={bolo:1,made:Date.now(),id,user:all[id],state:S};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='bolo-backup-'+id+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);setStatus(st,T('Backup file saved.'));
+});
+$('#lRestore').addEventListener('click',()=>$('#lFile').click());
+$('#lFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('#liSt');
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||d.bolo!==1||!d.id||!d.user||!d.user.salt||!d.user.hash||!d.state||typeof d.state!=='object')throw 0;
+    const all=users();all[String(d.id).toLowerCase()]=d.user;saveUsers(all);
+    sset(localStorage,'bolo.v1',JSON.stringify(d.state));sset(localStorage,'bolo.last',String(d.id).toLowerCase());
+    sset(sessionStorage,'bolo.note','Backup restored. Sign in with your user ID and password.');location.reload();
+  }catch(x){setStatus(st,T('That file is not a Bolo backup.'),true);}
+});
+$('#suPriv').addEventListener('click',()=>openSheet('privSheet'));
 
 // ---- admin
 $('#fAdmin').addEventListener('submit',async e=>{
@@ -1469,6 +1522,7 @@ addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(['khata','y
 
 renderForm();renderKhata();renderSchemes();renderImpact();paintServer();checkHealth();
 BoloI18n.set(S.lang);
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js');}catch(e){}
 {const w=who();if(!w)showLogin();else{const u=localUser();$('#acctBtn').hidden=false;$('#acctBtn').textContent=((w==='admin'?'Admin':u&&u.name||'B').charAt(0)).toUpperCase();$('#t-admin').hidden=w!=='admin';$('#acName').textContent=w==='admin'?'Admin':(u&&u.name)||'Guest';$('#acRole').textContent=w==='admin'?'Admin':w==='guest'?'Guest':'Vendor';if(w==='admin'){showTab('admin');loadAdmin();}}}
 })();
 </script>
