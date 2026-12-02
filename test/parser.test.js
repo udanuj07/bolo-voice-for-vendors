@@ -21,5 +21,14 @@ for (const [text, expected] of cases) {
     console.error('FAIL:', text, '\n  got     ', JSON.stringify(got), '\n  expected', JSON.stringify(expected));
   }
 }
+
+// every example sentence shown in the app must parse to the amounts it promises
+const want = [[200], [120], [80, 150], [120], [550]];
+for (const [lang, list] of Object.entries(P.examples)) {
+  list.forEach((s, i) => {
+    const got = P.parse(s).entries.map(e => e.amount);
+    if (JSON.stringify(got) !== JSON.stringify(want[i])) { failed++; console.error('FAIL example', lang, i, s, got); }
+  });
+}
 console.log(failed ? `${failed} of ${cases.length} failed` : `All ${cases.length} parser tests passed`);
 process.exit(failed ? 1 : 0);
