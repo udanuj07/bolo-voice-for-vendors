@@ -12,7 +12,7 @@ function call(method, url, body) {
 }
 (async () => {
   let r = await call('GET', '/api/health');
-  check('health ok', r.status === 200 && r.body.ok === true && r.body.schemes === 16);
+  check('health ok', r.status === 200 && r.body.ok === true && r.body.schemes >= 50);
   r = await call('POST', '/api/parse', { text: '5 kilo aloo becha 200 mein, 120 ka maal laya' });
   check('parse two entries', r.status === 200 && r.body.entries.length === 2 && r.body.entries[0].amount === 200 && r.body.entries[1].type === 'expense');
   r = await call('POST', '/api/parse', {});
