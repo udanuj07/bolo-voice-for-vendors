@@ -123,7 +123,7 @@ async function handler(req, res) {
       const b = await readBody(req);
       const profile = Schemes.normaliseProfile(b.profile);
       const matches = Schemes.match(profile).map(({ s, r }) => ({
-        name: s.n, level: r[0] === 2 ? 'likely' : 'check', why: r[1], benefit: s.b, documents: s.d, applyAt: s.w
+        name: s.n, nameHindi: s.nh, category: s.c, level: r[0] === 2 ? 'likely' : 'check', why: r[1], whyHindi: r[2], benefit: s.b, benefitHindi: s.bh, documents: s.d, applyAt: s.w
       }));
       return send(res, 200, { profile, count: matches.length, matches, disclaimer: 'Indicative only. Confirm at a CSC, bank or the official portal.' });
     }
