@@ -105,6 +105,7 @@ async function readBody(req) {
 
 // ---- admin login: password in ADMIN_PASSWORD env var, signed 8-hour token, nothing stored ----
 const ADMIN_PW = process.env.ADMIN_PASSWORD || '';
+const ADMIN_ID = String(process.env.ADMIN_ID || '').trim().toLowerCase();
 const ADMIN_KEY = process.env.ADMIN_SECRET || ADMIN_PW;
 const sign = s => crypto.createHmac('sha256', ADMIN_KEY).update(s).digest('base64url');
 function makeToken() { const p = Buffer.from(JSON.stringify({ r: 'admin', exp: Date.now() + 8 * 3600 * 1000 })).toString('base64url'); return p + '.' + sign(p); }
@@ -132,7 +133,8 @@ async function handler(req, res) {
       if (!ADMIN_PW) return send(res, 503, { error: 'Admin login is not set up on this server yet.', configured: false });
       if (req.method === 'POST') {
         const b = await readBody(req);
-        if (!b.password || !samePw(b.password)) { await new Promise(r => setTimeout(r, 700)); return send(res, 401, { error: 'Wrong password.' }); }
+        const idOk = !ADMIN_ID || String(b.id || '').trim().toLowerCase() === ADMIN_ID;
+        if (!b.password || !samePw(b.password) || !idOk) { await new Promise(r => setTimeout(r, 700)); return send(res, 401, { error: 'Wrong admin ID or password.' }); }
         return send(res, 200, { ok: true, token: makeToken(), expiresInHours: 8 });
       }
       const auth = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
