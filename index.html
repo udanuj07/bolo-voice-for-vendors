@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolo Voice Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column, icon-led controls, secondary detail folded away until asked for. */
+:root{
+  --paper:#f1f4ee; --card:#ffffff; --ink:#14251e; --muted:#5a6a61; --line:#d8dfd5;
+  --brand:#0d5c46; --brand-ink:#ffffff; --mark:#d99a00; --mark-ink:#1a1200; --good:#1f7a4d; --bad:#b3362b; --soft:#e6efe8;
+  --display:"Rozha One","Hind",Georgia,serif; --body:"Hind","Noto Sans Devanagari",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1613; --card:#17211c; --ink:#e8efe9; --muted:#9db0a5; --line:#2b3a32;
+    --brand:#4cc29a; --brand-ink:#06241a; --mark:#f0b429; --good:#54c58c; --bad:#f0766a; --soft:#1d2b24; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1613; --card:#17211c; --ink:#e8efe9; --muted:#9db0a5; --line:#2b3a32;
+  --brand:#4cc29a; --brand-ink:#06241a; --mark:#f0b429; --good:#54c58c; --bad:#f0766a; --soft:#1d2b24; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px}
+h1,h2,h3{text-wrap:balance;margin:0}
+h2{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0}
+.ic{width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:14px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center}
+.mark .ic{width:26px;height:26px}
+.logo b{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1}
+.logo small{display:block;color:var(--muted);font-size:.85rem}
+.lang{display:flex;align-items:center;gap:6px;color:var(--muted)}
+select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:16px}
+.tab{font:inherit;font-weight:600;background:none;border:0;border-radius:10px;padding:9px 6px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab[aria-selected=true]{background:var(--card);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.panel[hidden]{display:none}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hint{font-size:.88rem;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mic{flex:0 0 auto;width:68px;height:68px;border-radius:50%;border:0;background:var(--mark);color:var(--mark-ink);cursor:pointer;display:grid;place-items:center}
+.mic .ic{width:30px;height:30px}
+.mic.on{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,154,0,.6)}100%{box-shadow:0 0 0 18px rgba(217,154,0,0)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none;outline:4px solid var(--brand)}}
+.say{flex:1 1 0;min-height:68px;resize:none}
+.inrow{display:flex;gap:10px;align-items:center}
+.logo b{white-space:nowrap}
+.btn{font:inherit;font-weight:600;border-radius:12px;padding:10px 14px;border:1.5px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.sq{width:68px;height:68px;padding:0;border-radius:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font:inherit;font-size:.88rem;background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:4px 11px;border-radius:99px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{margin-top:10px;min-height:1.4em;font-size:.93rem}
+.status.err{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.tile .bd{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.tile.sale .bd{background:var(--soft);color:var(--brand)}
+.tile.exp .bd{background:rgba(217,154,0,.2);color:var(--ink)}
+.tile.profit .bd{background:var(--good);color:#fff}
+.tile.profit.neg .bd{background:var(--bad)}
+.tile b{font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile small{color:var(--muted);font-size:.8rem}
+.msg{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 10px 10px 14px}
+.msg p{flex:1;font-size:1rem}
+.ib{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib.ok.on{background:var(--good);border-color:var(--good);color:#fff}
+.ib.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.ib.solid{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.bars{width:100%;height:auto;display:block}
+.bars text{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.bsale{fill:var(--brand)} .bexp{fill:var(--mark)}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin:2px 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.best{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.best span{background:var(--soft);border-radius:99px;padding:3px 11px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.erow{display:grid;grid-template-columns:38px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.erow:last-child{border-bottom:0}
+.eb{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.eb.sale{background:var(--soft);color:var(--brand)}
+.eb.expense{background:rgba(217,154,0,.2);color:var(--ink)}
+.et b{display:block;font-weight:600}
+.et small{color:var(--muted)}
+.et .smp{font-size:.72rem;border:1px dashed var(--muted);border-radius:99px;padding:0 7px;margin-left:6px;color:var(--muted)}
+.ea{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.ea.expense{color:var(--muted)}
+.acts{display:flex;gap:6px}
+.dh{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:12px 0 2px}
+details{border-radius:12px}
+details>summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none;color:var(--brand)}
+details>summary::-webkit-details-marker{display:none}
+details>summary .ic.chev{transition:transform .15s}
+details[open]>summary .ic.chev{transform:rotate(180deg)}
+details .inner{margin-top:12px}
+pre.stmt{margin:0;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;background:var(--soft);border-radius:10px;padding:12px;overflow-x:auto}
+.jobs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.job{font:inherit;font-size:.82rem;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;line-height:1.15}
+.job .ic{width:26px;height:26px}
+.job[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.field{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
+.togs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tog{font:inherit;font-size:.88rem;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px 6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tog .ic{width:1.1em;height:1.1em;opacity:.35}
+.tog[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+.tog[aria-pressed=true] .ic{opacity:1}
+.sch{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.sch .bd{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:var(--brand)}
+.sch.maybe .bd{background:rgba(217,154,0,.2);color:var(--ink)}
+.sch .bd .ic{width:24px;height:24px}
+.sch h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--good);color:#fff}
+.sch.maybe .tag{background:var(--mark);color:var(--mark-ink)}
+.sch p{margin-top:3px;font-size:.95rem}
+.sch details{margin-top:8px;font-size:.92rem}
+.sch dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0}
+.sch dt{color:var(--muted)} .sch dd{margin:0}
+.grp{display:flex;flex-direction:column;gap:10px}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+ol.plan{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
+.note{font-size:.84rem;color:var(--muted)}
+@media (max-width:520px){
+  .mic,.btn.sq{width:56px;height:56px}
+  .mic .ic{width:26px;height:26px}
+  .say{min-height:56px}
+  .logo small{display:none}
+  .lang select{max-width:150px}
+  .tiles{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tile{padding:10px}
+  .tile b{font-size:1.15rem}
+  .jobs{grid-template-columns:repeat(4,1fr)}
+  .tab .lbl{font-size:.9rem}
+  .erow{grid-template-columns:38px 1fr auto}
+  .erow .acts{grid-column:2/-1}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h5"/></symbol>
+    <symbol id="i-gov" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+    <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M7 5h10M7 9h10M7 5c5 0 7 2 7 4s-2 4-7 4l7 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10L21 7H7"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5M4 9a3 3 0 0 0 5.3 2 3 3 0 0 0 5.4 0A3 3 0 0 0 20 9M5 12v8h14v-8"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></symbol>
+    <symbol id="i-hat" viewBox="0 0 24 24"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 7v4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h3"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9 9v9M15 9v9M19 9v9M3 20h18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <div class="mark"><svg class="ic"><use href="#i-mic"/></svg></div>
+      <div><b>Bolo <span lang="hi">बोलो</span></b><small>Speak. It writes it down.</small></div>
+    </div>
+    <label class="lang" for="lang"><svg class="ic"><use href="#i-globe"/></svg><span class="sr" style="position:absolute;left:-9999px">Voice language</span>
+      <select id="lang"></select></label>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-khata" aria-controls="p-khata" aria-selected="true" data-tab="khata"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">Khata</span></button>
+    <button class="tab" role="tab" id="t-yojana" aria-controls="p-yojana" aria-selected="false" data-tab="yojana"><svg class="ic"><use href="#i-gov"/></svg><span class="lbl">Yojana</span></button>
+    <button class="tab" role="tab" id="t-impact" aria-controls="p-impact" aria-selected="false" data-tab="impact"><svg class="ic"><use href="#i-chart"/></svg><span class="lbl">Impact</span></button>
+  </div>
+
+  <!-- KHATA -->
+  <section class="panel stack" id="p-khata" role="tabpanel" aria-labelledby="t-khata">
+    <div class="card">
+      <div class="inrow">
+        <button class="mic" id="khMic" aria-label="Speak your sales and purchases" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <textarea class="say" id="say" rows="2" placeholder="5 kilo aloo becha 200 mein, 120 ka maal laya" aria-label="What you sold or bought"></textarea>
+        <button class="btn sq" id="khAdd" type="button" aria-label="Add to khata"><svg class="ic" style="width:28px;height:28px"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="chips" id="examples" aria-label="Examples"></div>
+      <div class="status" id="khStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="msg">
+      <p id="tonight"></p>
+      <button class="ib solid" id="speakSummary" type="button" aria-label="Read the summary aloud"><svg class="ic"><use href="#i-speaker"/></svg></button>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic"><use href="#i-chart"/></svg>Last 7 days</h2>
+      <div class="legend"><span><i style="background:var(--brand)"></i>Sales</span><span><i style="background:var(--mark)"></i>Expenses</span></div>
+      <div id="chart"></div>
+      <div class="best" id="topItems"></div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic"><use href="#i-list"/></svg>Entries</h2>
+      <div id="entries"></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <button class="btn ghost" id="moreDays" type="button"><svg class="ic chev"><use href="#i-chev"/></svg><span>Earlier days</span></button>
+        <button class="btn ghost" id="clearSamples" type="button"><svg class="ic"><use href="#i-trash"/></svg>Remove samples</button>
+      </div>
+      <p class="hint" style="margin-top:10px"><svg class="ic" style="width:1em;height:1em;vertical-align:-.15em"><use href="#i-check"/></svg> means Bolo understood your entry, <svg class="ic" style="width:1em;height:1em;vertical-align:-.15em"><use href="#i-x"/></svg> means it got it wrong. Your accuracy score comes from these.</p>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary><svg class="ic"><use href="#i-id"/></svg>Income statement for a lender<svg class="ic chev" style="margin-left:auto"><use href="#i-chev"/></svg></summary>
+        <div class="inner">
+          <pre class="stmt" id="stmt"></pre>
+          <div class="row" style="margin-top:10px">
+            <button class="btn ghost" id="copyStmt" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy statement</span></button>
+            <button class="btn ghost" id="copyCsv" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy CSV</span></button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- YOJANA -->
+  <section class="panel stack" id="p-yojana" role="tabpanel" aria-labelledby="t-yojana" hidden>
+    <div class="card">
+      <div class="inrow">
+        <button class="mic" id="yjMic" aria-label="Speak about yourself" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <textarea class="say" id="about" rows="2" placeholder="main kisan hoon, umar 45 saal, gaon mein, meri zameen hai" aria-label="About yourself"></textarea>
+        <button class="btn sq" id="yjFill" type="button" aria-label="Fill the form from what I said"><svg class="ic" style="width:28px;height:28px"><use href="#i-check"/></svg></button>
+      </div>
+      <div class="chips" id="aboutExamples" aria-label="Examples"></div>
+      <div class="status" id="yjStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <div class="jobs" id="jobs" role="group" aria-label="What do you do?"></div>
+      <div class="mini">
+        <div class="field"><label for="fAge">Age</label><input type="number" id="fAge" min="0" max="110" inputmode="numeric"></div>
+        <div class="field"><label for="fGender">Gender</label>
+          <select id="fGender"><option value="any">Any</option><option value="female">Woman</option><option value="male">Man</option></select></div>
+        <div class="field"><label for="fArea">Lives in</label>
+          <select id="fArea"><option value="rural">Village</option><option value="urban">Town / city</option></select></div>
+      </div>
+      <div class="togs" id="togs" role="group" aria-label="About your household"></div>
+    </div>
+
+    <div class="row" style="justify-content:space-between">
+      <h2 id="resHead">Schemes for you</h2>
+      <button class="ib solid" id="speakSchemes" type="button" aria-label="Read scheme names aloud"><svg class="ic"><use href="#i-speaker"/></svg></button>
+    </div>
+    <div class="grp" id="results"></div>
+    <button class="btn ghost" id="moreSchemes" type="button" hidden><svg class="ic chev"><use href="#i-chev"/></svg><span></span></button>
+    <p class="note">Indicative only. Rules and amounts change. Confirm at your nearest Common Service Centre (CSC), bank or the official portal before applying.</p>
+  </section>
+
+  <!-- IMPACT -->
+  <section class="panel stack" id="p-impact" role="tabpanel" aria-labelledby="t-impact" hidden>
+    <div class="card">
+      <h2><svg class="ic"><use href="#i-check"/></svg>Field-test results</h2>
+      <div class="tiles" id="impTiles" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="field" style="width:150px"><label for="pilot">Vendors in pilot</label><input type="number" id="pilot" min="0" max="10000" inputmode="numeric"></div>
+        <p class="hint" id="pilotNote" style="flex:1 1 200px"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic"><use href="#i-rupee"/></svg>How it earns</h2>
+      <div class="calc">
+        <div class="field"><label for="sVend">Paying vendors</label><input type="number" id="sVend" min="0" max="100000" inputmode="numeric"></div>
+        <div class="field"><label for="sPrice">₹ per vendor per month</label><input type="number" id="sPrice" min="0" max="1000" inputmode="numeric"></div>
+        <div class="field"><label for="sLoan">% taking a loan monthly</label><input type="number" id="sLoan" min="0" max="100" inputmode="numeric"></div>
+        <div class="field"><label for="sComm">₹ partner fee per loan</label><input type="number" id="sComm" min="0" max="10000" inputmode="numeric"></div>
+      </div>
+      <div class="tiles" style="margin-top:12px" id="revTiles"></div>
+      <p class="note" style="margin-top:10px">Starting values are placeholders. Replace them with what your pilot shows. A third stream: NGOs and banks pay to run Bolo under their own name.</p>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary><svg class="ic"><use href="#i-list"/></svg>Six-week plan<svg class="ic chev" style="margin-left:auto"><use href="#i-chev"/></svg></summary>
+        <div class="inner">
+          <ol class="plan">
+            <li>Week 1: sit with 10 vendors in one market and record how they actually say their sales.</li>
+            <li>Week 2: connect speech-to-text for your language and tune the parser on those sentences.</li>
+            <li>Week 3: move the ledger to WhatsApp or Telegram so nothing needs installing.</li>
+            <li>Week 4: start the pilot with 15 to 20 vendors and check each entry together.</li>
+            <li>Week 5: add the scheme finder to the same bot and track who actually applies.</li>
+            <li>Week 6: present accuracy, retention and income statements, with one vendor's story on video.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+const BoloParser = (() => {
+  const DEV = '०१२३४५६७८९';
+  const NUMW = {
+    ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chah: 6, saat: 7, aath: 8, nau: 9, das: 10, dus: 10,
+    gyarah: 11, barah: 12, pandrah: 15, bees: 20, pachees: 25, tees: 30, chalis: 40, pachas: 50, saath: 60, sattar: 70, assi: 80, nabbe: 90,
+    sau: 100, hazaar: 1000, hazar: 1000, aadha: 0.5, adha: 0.5, dedh: 1.5, dhai: 2.5,
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+    hundred: 100, thousand: 1000, half: 0.5,
+    'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
+    'बीस': 20, 'तीस': 30, 'चालीस': 40, 'पचास': 50, 'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90,
+    'सौ': 100, 'हज़ार': 1000, 'हजार': 1000, 'आधा': 0.5, 'डेढ़': 1.5, 'ढाई': 2.5
+  };
+  const UNITS = {
+    kilo: 'kg', kg: 'kg', kgs: 'kg', kilogram: 'kg', 'किलो': 'kg', 'किग्रा': 'kg',
+    gram: 'g', grams: 'g', gm: 'g', 'ग्राम': 'g',
+    dozen: 'dozen', darjan: 'dozen', 'दर्जन': 'dozen',
+    piece: 'pc', pieces: 'pc', pcs: 'pc', pc: 'pc', pis: 'pc', 'पीस': 'pc', 'नग': 'pc',
+    litre: 'L', liter: 'L', litres: 'L', ltr: 'L', 'लीटर': 'L',
+    packet: 'packet', packets: 'packet', pkt: 'packet', 'पैकेट': 'packet',
+    plate: 'plate', plates: 'plate', 'प्लेट': 'plate',
+    cup: 'cup', cups: 'cup', 'कप': 'cup',
+    bunch: 'bunch', gaddi: 'bunch', 'गड्डी': 'bunch'
+  };
+  const SALE = new Set(['becha', 'beche', 'bech', 'bechi', 'bika', 'bike', 'biki', 'bikri', 'sold', 'sale', 'sell', 'kamaya', 'kamai', 'mila', 'mile', 'aaya',
+    'बेचा', 'बेचे', 'बेची', 'बिका', 'बिके', 'बिकी', 'बिक्री', 'कमाया', 'कमाई', 'मिला', 'मिले', 'आया']);
+  const EXP = new Set(['laya', 'laye', 'laayi', 'laaya', 'lai', 'kharida', 'khareeda', 'kharide', 'kharcha', 'kharch', 'kharche', 'bought', 'buy', 'purchase',
+    'expense', 'spent', 'spend', 'diya', 'diye', 'kiraya', 'rent', 'bijli',
+    'लाया', 'लाए', 'लाई', 'खरीदा', 'खरीदे', 'खर्चा', 'खर्च', 'खर्चे', 'दिया', 'दिए', 'किराया', 'बिजली']);
+  const RS = new Set(['rs', 'rs.', 'rupees', 'rupee', 'rupaye', 'rupay', 'rupaiya', 'rupya', 'inr', '₹', 'रुपये', 'रुपए', 'रुपया', 'रुपयों', 'रु']);
+  const PREP = new Set(['mein', 'me', 'for', 'at', 'total', 'kul', 'ka', 'ke', 'ki', 'में', 'का', 'के', 'की', 'कुल']);
+  const STOP = new Set(['mein', 'me', 'ka', 'ke', 'ki', 'ko', 'se', 'ne', 'hai', 'hain', 'hua', 'hue', 'ho', 'gaya', 'gayi', 'gaye', 'aaj', 'kal', 'maine', 'mera', 'meri',
+    'main', 'i', 'my', 'today', 'for', 'at', 'of', 'the', 'a', 'an', 'total', 'kul', 'tak', 'hisab', 'per', 'each', 'rate', 'bhav', 'ek', 'was', 'worth', 'maal',
+    'में', 'का', 'के', 'की', 'को', 'से', 'ने', 'है', 'हैं', 'हुआ', 'हुए', 'गया', 'गई', 'गए', 'आज', 'कल', 'मैंने', 'मैने', 'मेरा', 'मेरी', 'मैं', 'कुल', 'हिसाब', 'प्रति', 'रेट', 'भाव', 'माल', 'रुपये', 'रुपए']);
+  const PERUNIT = /(hisab|हिसाब|\bper\b|प्रति|\beach\b|\brate\b|रेट|\bbhav\b|भाव)/;
+
+  function normalise(input) {
+    let s = String(input).toLowerCase();
+    s = s.replace(/[०-९]/g, d => DEV.indexOf(d));
+    s = s.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+    s = s.replace(/₹/g, ' ₹ ');
+    s = s.replace(/(\d)([a-zऀ-ॿ])/g, '$1 $2').replace(/([a-zऀ-ॿ])(\d)/g, '$1 $2');
+    const toks = s.split(/\s+/).filter(Boolean).map(t => t.replace(/[?!"']/g, ''));
+    return mergeNumberWords(toks);
+  }
+
+  function mergeNumberWords(toks) {
+    const out = [];
+    let i = 0;
+    while (i < toks.length) {
+      if (toks[i] in NUMW) {
+        let total = 0, cur = 0, j = i;
+        while (j < toks.length && toks[j] in NUMW) {
+          const n = NUMW[toks[j]];
+          if (n === 100) cur = (cur || 1) * 100;
+          else if (n === 1000) { total += (cur || 1) * 1000; cur = 0; }
+          else cur += n;
+          j++;
+        }
+        out.push(String(total + cur));
+        i = j;
+      } else { out.push(toks[i]); i++; }
+    }
+    return out;
+  }
+
+  const isNum = x => /^\d+(\.\d+)?$/.test(x);
+
+  function splitSegments(tokens) {
+    const segs = [[]];
+    tokens.forEach((t, i) => {
+      const hasComma = /[,;|]$/.test(t);
+      const clean = t.replace(/[,;|]+$/, '');
+      const sep = ['aur', 'and', 'phir', 'then', 'और', 'फिर'].includes(clean);
+      const dotEnd = /\.$/.test(clean) && !isNum(clean.slice(0, -1)) && clean !== 'rs.';
+      if (sep) { segs.push([]); return; }
+      if (clean) segs[segs.length - 1].push(dotEnd ? clean.slice(0, -1) : clean);
+      if (hasComma || dotEnd) segs.push([]);
+    });
+    const out = [];
+    let carry = [];
+    segs.filter(s => s.length).forEach(seg => {
+      if (!seg.some(isNum)) { carry = carry.concat(seg); return; }
+      out.push(carry.concat(seg));
+      carry = [];
+    });
+    if (carry.length && out.length) out[out.length - 1] = out[out.length - 1].concat(carry);
+    return { segs: out, leftover: out.length ? [] : carry };
+  }
+
+  function parseSegment(t) {
+    const joined = t.join(' ');
+    let type = null;
+    for (const w of t) if (SALE.has(w)) { type = 'sale'; break; }
+    if (!type) for (const w of t) if (EXP.has(w)) { type = 'expense'; break; }
+    type = type || 'sale';
+    const nums = [];
+    t.forEach((w, i) => { if (isNum(w)) nums.push(i); });
+    let qIdx = -1, unit = '';
+    for (const i of nums) { const nx = t[i + 1]; if (nx && UNITS[nx]) { qIdx = i; unit = UNITS[nx]; break; } }
+    const rest = nums.filter(i => i !== qIdx);
+    let aIdx = -1;
+    for (const i of rest) if (RS.has(t[i + 1]) || RS.has(t[i - 1])) { aIdx = i; break; }
+    if (aIdx < 0) for (const i of rest) if (PREP.has(t[i + 1]) || PREP.has(t[i - 1])) { aIdx = i; break; }
+    if (aIdx < 0 && rest.length) aIdx = rest[rest.length - 1];
+    if (aIdx < 0) return null;
+    if (qIdx < 0) { const other = rest.filter(i => i !== aIdx)[0]; if (other !== undefined) qIdx = other; }
+    let amount = parseFloat(t[aIdx]);
+    const qty = qIdx >= 0 ? parseFloat(t[qIdx]) : null;
+    if (qty && PERUNIT.test(joined) && unit) amount = amount * qty;
+    if (!(amount > 0) || amount > 10000000) return null;
+    const item = t.filter((w, i) => !isNum(w) && !UNITS[w] && !RS.has(w) && !STOP.has(w) && !SALE.has(w) && !EXP.has(w) && i !== qIdx && i !== aIdx).join(' ');
+    return { type, item: item || '—', qty, unit, amount, raw: joined };
+  }
+
+  function parse(text) {
+    const toks = normalise(text);
+    const { segs, leftover } = splitSegments(toks);
+    const entries = [];
+    const skipped = leftover.length ? [leftover.join(' ')] : [];
+    segs.forEach(s => { const e = parseSegment(s); if (e) entries.push(e); else skipped.push(s.join(' ')); });
+    return { entries, skipped };
+  }
+
+  return { parse, normalise };
+})();
+
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(Math.round(n));
+const ic=(n,c)=>`<svg class="ic ${c||''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const dayKey=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10);};
+const LANGS=[['hi-IN','Hindi · हिन्दी'],['en-IN','English'],['mr-IN','Marathi · मराठी'],['gu-IN','Gujarati · ગુજરાતી'],['bn-IN','Bengali · বাংলা'],['ta-IN','Tamil · தமிழ்'],['te-IN','Telugu · తెలుగు'],['kn-IN','Kannada · ಕನ್ನಡ'],['ml-IN','Malayalam · മലയാളം'],['pa-IN','Punjabi · ਪੰਜਾਬੀ']];
+
+let S={entries:[],lang:'hi-IN',seeded:false,pilot:20,vend:200,price:79,loan:5,comm:300,
+  prof:{age:'',gender:'any',job:'vendor',area:'urban',land:false,bank:true,bpl:false,nohouse:false,nolpg:false,girl:false,preg:false}};
+let UI={earlier:false,moreSchemes:false};
+function save(){try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}}
+function load(){
+  try{const r=localStorage.getItem('bolo.v1');if(r){const o=JSON.parse(r);S=Object.assign(S,o);S.prof=Object.assign({},S.prof,o.prof||{});}}catch(e){}
+  if(!S.seeded){seed();S.seeded=true;save();}
+}
+function seed(){
+  const items=[['aloo',5,'kg',[200,260,180,240,220,210,250]],['pyaz',3,'kg',[120,150,110,140,130,160,125]],['tamatar',4,'kg',[160,190,170,150,200,185,175]]];
+  const buys=[480,520,430,500,460,510,470];
+  for(let i=0;i<7;i++){
+    const d=new Date(Date.now()-i*864e5);const day=dayKey(d);
+    items.forEach(it=>S.entries.push({id:'s'+i+it[0],day,ts:d.getTime(),type:'sale',item:it[0],qty:it[1],unit:it[2],amount:it[3][i],sample:true,ok:null}));
+    S.entries.push({id:'s'+i+'buy',day,ts:d.getTime(),type:'expense',item:'maal',qty:null,unit:'',amount:buys[i],sample:true,ok:null});
+  }
+}
+load();
+
+/* ---------- voice ---------- */
+function setStatus(el,msg,err){el.textContent=msg;el.classList.toggle('err',!!err);}
+function listen(btn,statusEl,onText){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setStatus(statusEl,'Voice input needs Chrome or Edge. Type your sentence instead.',true);return;}
+  try{
+    const rec=new SR();rec.lang=S.lang;rec.interimResults=false;rec.maxAlternatives=1;
+    rec.onstart=()=>{btn.classList.add('on');setStatus(statusEl,'Listening…');};
+    rec.onresult=e=>onText(e.results[0][0].transcript);
+    rec.onerror=e=>{const blocked=['not-allowed','service-not-allowed'].includes(e.error);
+      setStatus(statusEl,blocked?'The microphone is blocked in this preview. Type instead, or open the downloaded file in Chrome.':'Could not hear that ('+e.error+'). Try again or type it.',true);};
+    rec.onend=()=>btn.classList.remove('on');
+    rec.start();
+  }catch(e){setStatus(statusEl,'The microphone is not available here. Type your sentence instead.',true);}
+}
+function say(text){
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=S.lang.startsWith('hi')?'hi-IN':'en-IN';window.speechSynthesis.speak(u);}catch(e){}
+}
+
+/* ---------- khata ---------- */
+const ex=['5 kilo aloo becha 200 mein','2 kilo pyaz becha 80, 150 ka maal laya','आज 3 किलो टमाटर बेचा 120 रुपये में'];
+$('#examples').innerHTML=ex.map(t=>`<button class="chip" type="button" data-say="${esc(t)}">${esc(t)}</button>`).join('');
+$('#examples').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;$('#say').value=b.dataset.say;addFromText();});
+
+function addFromText(){
+  const text=$('#say').value.trim();const st=$('#khStatus');
+  if(!text){setStatus(st,'Say or type something first.',true);return;}
+  const r=BoloParser.parse(text);
+  if(!r.entries.length){setStatus(st,'No amount found. Try: "5 kilo aloo becha 200 mein".',true);return;}
+  const now=new Date();
+  r.entries.forEach((e,i)=>S.entries.push({id:'e'+now.getTime()+i,day:dayKey(now),ts:now.getTime()+i,type:e.type,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,sample:false,ok:null}));
+  const sum=r.entries.map(e=>(e.type==='sale'?'Sale ':'Expense ')+inr(e.amount)+(e.item!=='—'?' · '+e.item:'')).join('  |  ');
+  setStatus(st,'Added: '+sum+(r.skipped.length?'. Could not read: "'+r.skipped.join('", "')+'"':''));
+  $('#say').value='';save();renderKhata();renderImpact();
+}
+$('#khAdd').addEventListener('click',addFromText);
+$('#say').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addFromText();}});
+$('#khMic').addEventListener('click',()=>listen($('#khMic'),$('#khStatus'),t=>{$('#say').value=t;addFromText();}));
+
+function totals(list){let s=0,x=0;list.forEach(e=>{if(e.type==='sale')s+=e.amount;else x+=e.amount;});return{s,x,p:s-x};}
+function summaryText(t){
+  if(S.lang.startsWith('hi')) return t.p>=0?`आज की बिक्री ${Math.round(t.s)} रुपये, खर्चा ${Math.round(t.x)} रुपये, मुनाफ़ा ${Math.round(t.p)} रुपये।`:`आज की बिक्री ${Math.round(t.s)} रुपये, खर्चा ${Math.round(t.x)} रुपये, नुकसान ${Math.round(-t.p)} रुपये।`;
+  return t.p>=0?`Today you sold ${inr(t.s)} and spent ${inr(t.x)}. Profit: ${inr(t.p)}.`:`Today you sold ${inr(t.s)} and spent ${inr(t.x)}. Loss: ${inr(-t.p)}.`;
+}
+function entryRow(e){
+  return `<div class="erow"><div class="eb ${e.type}">${ic(e.type==='sale'?'up':'down')}</div>
+   <div class="et"><b>${e.item==='—'?(e.type==='sale'?'Sale':'Expense'):esc(e.item)}${e.sample?'<span class="smp">sample</span>':''}</b><small>${e.qty?esc(e.qty+' '+e.unit)+' · ':''}${e.type==='sale'?'sold':'spent'}</small></div>
+   <div class="ea ${e.type}">${e.type==='sale'?'':'− '}${inr(e.amount)}</div>
+   ${e.sample?'':`<div class="acts"><button class="ib ok ${e.ok===true?'on':''}" data-act="ok" data-id="${esc(e.id)}" aria-label="Bolo got this right" type="button">${ic('check')}</button><button class="ib bad ${e.ok===false?'on':''}" data-act="bad" data-id="${esc(e.id)}" aria-label="Bolo got this wrong" type="button">${ic('x')}</button><button class="ib" data-act="del" data-id="${esc(e.id)}" aria-label="Delete entry" type="button">${ic('trash')}</button></div>`}</div>`;
+}
+function renderKhata(){
+  const today=dayKey(new Date());
+  const tt=totals(S.entries.filter(e=>e.day===today));
+  $('#tiles').innerHTML=`<div class="tile sale"><div class="bd">${ic('up')}</div><b>${inr(tt.s)}</b><small>Sold today</small></div><div class="tile exp"><div class="bd">${ic('down')}</div><b>${inr(tt.x)}</b><small>Spent today</small></div><div class="tile profit ${tt.p<0?'neg':''}"><div class="bd">${ic('rupee')}</div><b>${inr(tt.p)}</b><small>${tt.p<0?'Loss':'Profit'}</small></div>`;
+  $('#tonight').textContent=summaryText(tt);
+  const days=[];for(let i=6;i>=0;i--)days.push(dayKey(new Date(Date.now()-i*864e5)));
+  const per=days.map(d=>totals(S.entries.filter(e=>e.day===d)));
+  const max=Math.max(100,...per.map(p=>Math.max(p.s,p.x)));
+  const W=620,H=200,top=22,base=170,gw=(W-16)/7,bw=22;
+  let svg=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales and expenses for the last 7 days">`;
+  svg+=`<line x1="8" x2="${W-8}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+  per.forEach((p,i)=>{
+    const cx=8+gw*i+gw/2;const hs=(base-top)*p.s/max,hx=(base-top)*p.x/max;
+    svg+=`<rect class="bsale" x="${cx-bw-1}" y="${base-hs}" width="${bw}" height="${hs}" rx="3"/><rect class="bexp" x="${cx+1}" y="${base-hx}" width="${bw}" height="${hx}" rx="3"/>`;
+    if(p.s>0)svg+=`<text x="${cx-bw/2-1}" y="${base-hs-5}" text-anchor="middle">${p.s>=1000?(p.s/1000).toFixed(1)+'k':Math.round(p.s)}</text>`;
+    const lab=new Date(days[i]+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'});
+    svg+=`<text x="${cx}" y="${base+18}" text-anchor="middle">${i===6?'Today':lab}</text>`;
+  });
+  $('#chart').innerHTML=svg+'</svg>';
+  const map={};S.entries.filter(e=>e.type==='sale'&&days.includes(e.day)&&e.item!=='—').forEach(e=>{map[e.item]=(map[e.item]||0)+e.amount;});
+  const top3=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $('#topItems').innerHTML=top3.length?top3.map(([k,v],i)=>`<span>${i===0?'★ ':''}${esc(k)} ${inr(v)}</span>`).join(''):'';
+  // entries: today only, earlier on demand
+  const sorted=S.entries.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.ts-a.ts);
+  const allDays=[...new Set(sorted.map(e=>e.day))];
+  const showDays=UI.earlier?allDays.slice(0,5):allDays.filter(d=>d===today);
+  let html='';
+  showDays.forEach(d=>{
+    if(UI.earlier){const lab=d===today?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});html+=`<div class="dh">${esc(lab)}</div>`;}
+    html+=sorted.filter(e=>e.day===d).map(entryRow).join('');
+  });
+  $('#entries').innerHTML=html||'<p class="hint">Nothing recorded today yet. Tap the mic and say your first sale.</p>';
+  const older=allDays.filter(d=>d!==today).length;
+  $('#moreDays').hidden=older===0;
+  $('#moreDays').querySelector('span').textContent=UI.earlier?'Today only':'Earlier days';
+  $('#moreDays').querySelector('.ic').style.transform=UI.earlier?'rotate(180deg)':'';
+  $('#clearSamples').hidden=!S.entries.some(e=>e.sample);
+  $('#stmt').textContent=statement();
+}
+$('#moreDays').addEventListener('click',()=>{UI.earlier=!UI.earlier;renderKhata();});
+$('#entries').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const en=S.entries.find(x=>x.id===b.dataset.id);if(!en)return;
+  if(b.dataset.act==='del')S.entries=S.entries.filter(x=>x!==en);
+  else if(b.dataset.act==='ok')en.ok=en.ok===true?null:true;
+  else en.ok=en.ok===false?null:false;
+  save();renderKhata();renderImpact();
+});
+$('#clearSamples').addEventListener('click',()=>{S.entries=S.entries.filter(e=>!e.sample);save();renderKhata();renderImpact();});
+$('#speakSummary').addEventListener('click',()=>say(summaryText(totals(S.entries.filter(e=>e.day===dayKey(new Date()))))));
+
+function statement(){
+  const list=S.entries;const days=[...new Set(list.map(e=>e.day))].sort();
+  if(!list.length)return 'No entries yet.';
+  const t=totals(list);const n=days.length;const avg=t.p/n;
+  const real=list.some(e=>!e.sample);
+  return ['INCOME STATEMENT (self-declared, from voice records)',
+   '--------------------------------------------------------',
+   'Period            : '+days[0]+' to '+days[n-1],
+   'Days with records : '+n,
+   'Total sales       : '+inr(t.s),
+   'Total expenses    : '+inr(t.x),
+   'Net profit        : '+inr(t.p),
+   'Avg profit per day: '+inr(avg),
+   'Est. monthly profit (26 working days): '+inr(avg*26),
+   '',
+   S.entries.some(e=>e.sample)?'Contains SAMPLE data. Remove samples before sharing.':'Generated by Bolo from the vendor\'s own entries. Not audited.'].join('\n');
+}
+async function copy(btn,text){
+  const lab=btn.querySelector('span');const old=lab.textContent;
+  try{await navigator.clipboard.writeText(text);lab.textContent='Copied';}catch(e){lab.textContent='Copy blocked, select the text';}
+  setTimeout(()=>lab.textContent=old,1800);
+}
+$('#copyStmt').addEventListener('click',e=>copy(e.currentTarget,statement()));
+$('#copyCsv').addEventListener('click',e=>copy(e.currentTarget,'date,type,item,qty,unit,amount\n'+S.entries.map(x=>[x.day,x.type,'"'+x.item.replace(/"/g,'""')+'"',x.qty||'',x.unit,x.amount].join(',')).join('\n')));
+
+/* ---------- yojana ---------- */
+const JOBS=[['vendor','cart','Street vendor'],['shop','store','Shop owner'],['artisan','wrench','Artisan'],['farmer','sprout','Farmer'],['labour','hat','Labourer'],['home','home','Homemaker'],['student','cap','Student'],['other','user','Other']];
+const FLAGS=[['bank','I have a bank account'],['land','I own farmland'],['bpl','Ration card / BPL'],['nohouse','No pucca house'],['nolpg','No LPG gas'],['girl','Daughter under 10'],['preg','Expecting first child']];
+function renderForm(){
+  const p=S.prof;
+  $('#jobs').innerHTML=JOBS.map(([k,i,l])=>`<button class="job" type="button" data-job="${k}" aria-pressed="${p.job===k}">${ic(i)}<span>${l}</span></button>`).join('');
+  $('#togs').innerHTML=FLAGS.map(([k,l])=>`<button class="tog" type="button" data-flag="${k}" aria-pressed="${!!p[k]}">${ic('check')}<span>${esc(l)}</span></button>`).join('');
+  $('#fAge').value=p.age;$('#fGender').value=p.gender;$('#fArea').value=p.area;
+}
+$('#jobs').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;S.prof.job=b.dataset.job;save();renderForm();renderSchemes();});
+$('#togs').addEventListener('click',e=>{const b=e.target.closest('[data-flag]');if(!b)return;S.prof[b.dataset.flag]=!S.prof[b.dataset.flag];save();renderForm();renderSchemes();});
+$('#fAge').addEventListener('input',e=>{S.prof.age=e.target.value===''?'':+e.target.value;save();renderSchemes();});
+[['#fGender','gender'],['#fArea','area']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S.prof[k]=e.target.value;save();renderSchemes();}));
+
+const aex=['main kisan hoon, umar 45 saal, gaon mein, meri zameen hai','मैं 32 साल की महिला हूँ, शहर में ठेला लगाती हूँ','I am a 28 year old tailor in a village, ration card hai'];
+$('#aboutExamples').innerHTML=aex.map(t=>`<button class="chip" type="button" data-about="${esc(t)}">${esc(t)}</button>`).join('');
+$('#aboutExamples').addEventListener('click',e=>{const b=e.target.closest('[data-about]');if(!b)return;$('#about').value=b.dataset.about;fillFromText();});
+function fillFromText(){
+  const t=$('#about').value.toLowerCase().replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));const p=S.prof;const got=[];
+  if(!t.trim()){setStatus($('#yjStatus'),'Say or type something first.',true);return;}
+  let m=t.match(/(\d{1,3})\s*(saal|sal|years?|yrs?|year|वर्ष|साल)/)||t.match(/(?:umar|umr|age|उम्र|उमर)\D{0,8}(\d{1,3})/);
+  if(m){p.age=+m[1];got.push('age '+m[1]);}
+  const has=(...w)=>w.some(x=>t.includes(x));
+  if(has('kisan','farmer','kheti','किसान','खेती')){p.job='farmer';got.push('farmer');}
+  else if(has('thela','rehri','vendor','hawker','sabzi','ठेला','रेहड़ी','सब्जी','फेरी')){p.job='vendor';got.push('street vendor');}
+  else if(has('tailor','darzi','sunar','kumhar','carpenter','badhai','lohar','nai ','barber','mochi','artisan','दर्जी','कुम्हार','बढ़ई','लोहार','नाई','मोची')){p.job='artisan';got.push('artisan');}
+  else if(has('dukan','shop','दुकान','kirana','किराना')){p.job='shop';got.push('shop owner');}
+  else if(has('mazdoor','majdoor','labour','labor','daily wage','मजदूर','मज़दूर')){p.job='labour';got.push('labourer');}
+  else if(has('homemaker','ghar sambhal','गृहिणी')){p.job='home';got.push('homemaker');}
+  else if(has('student','vidyarthi','छात्र','पढ़ाई')){p.job='student';got.push('student');}
+  if(has('gaon','gaanv','village','गाँव','गांव','देहात')){p.area='rural';got.push('village');}
+  else if(has('shehar','sheher','city','town','शहर')){p.area='urban';got.push('town/city');}
+  if(has('mahila','aurat','woman','female','lady','महिला','औरत','बहन')){p.gender='female';got.push('woman');}
+  else if(has('aadmi','purush','male ','man ','पुरुष','आदमी')){p.gender='male';got.push('man');}
+  const flag=(k,label,yes)=>{if(yes){p[k]=true;got.push(label);}};
+  flag('land','owns land',has('zameen','khet hai','land','ज़मीन','जमीन'));
+  flag('bank','bank account',has('bank account','bank khata','बैंक खाता','बैंक अकाउंट'));
+  flag('bpl','ration/BPL',has('bpl','ration','राशन'));
+  flag('nohouse','no pucca house',has('kaccha','kachcha','kuccha','jhopdi','no pucca','कच्चा','झोपड़ी'));
+  flag('nolpg','no LPG',has('no gas','gas nahi','no lpg','lpg nahi','गैस नहीं'));
+  flag('girl','daughter under 10',has('beti','daughter','बेटी'));
+  flag('preg','pregnant',has('pregnant','garbhwati','गर्भवती'));
+  if(!got.length)setStatus($('#yjStatus'),'Could not pick anything out. Use the buttons below.',true);
+  else setStatus($('#yjStatus'),'Filled: '+got.join(', ')+'. Correct anything wrong below.');
+  save();renderForm();renderSchemes();
+}
+$('#yjFill').addEventListener('click',fillFromText);
+$('#yjMic').addEventListener('click',()=>listen($('#yjMic'),$('#yjStatus'),t=>{$('#about').value=t;fillFromText();}));
+
+const SCHEMES=[
+ {n:'PM-KISAN',i:'sprout',b:'₹6,000 a year in three instalments of ₹2,000 for landholding farmer families.',d:'Aadhaar, land records, bank account',w:'pmkisan.gov.in or a CSC',
+  r:p=>p.land||p.job==='farmer'?(p.land?[2,'You are a farmer who owns land.']:[1,'Farmers qualify when the family holds cultivable land in its name.']):[0]},
+ {n:'PM SVANidhi',i:'cart',b:'Collateral-free loan for street vendors: ₹10,000 first, then ₹20,000 and ₹50,000 as you repay on time.',d:'Aadhaar, mobile linked to Aadhaar, vendor certificate or Letter of Recommendation from the municipality',w:'pmsvanidhi.mohua.gov.in or a bank',
+  r:p=>p.job==='vendor'?(p.area==='urban'?[2,'You are a street vendor in an urban area.']:[1,'Built for urban and nearby vendors; ask the block office whether your market is covered.']):[0]},
+ {n:'PM Mudra Yojana',i:'rupee',b:'Collateral-free small-business loans: Shishu up to ₹50,000, Kishor up to ₹5 lakh, Tarun up to ₹10 lakh.',d:'Identity and address proof, business proof or plan, bank statements',w:'Any bank, small finance bank or MFI',
+  r:p=>['vendor','shop','artisan'].includes(p.job)?[2,'You run a small non-farm business.']:['labour','home'].includes(p.job)?[1,'Useful if you start a small business of your own.']:[0]},
+ {n:'PM Vishwakarma',i:'wrench',b:'For artisans in 18 traditional trades: ₹15,000 toolkit support, paid training and low-interest loans from ₹1 lakh.',d:'Aadhaar, mobile, bank account, proof of trade',w:'pmvishwakarma.gov.in or a CSC',
+  r:p=>p.job==='artisan'?((p.age===''||p.age>=18)?[2,'You are an artisan aged 18 or above.']:[0]):p.job==='shop'?[1,'Applies if your trade is one of the 18 listed, for example a tailor or barber.']:[0]},
+ {n:'PM Jeevan Jyoti Bima',i:'shield',b:'₹2 lakh life cover for about ₹436 a year, auto-debited from your bank account.',d:'Bank account, Aadhaar',w:'Your bank branch or net banking',
+  r:p=>{const ok=p.age===''||(p.age>=18&&p.age<=50);if(!ok)return[0];return p.bank&&p.age!==''?[2,'You are aged 18 to 50 with a bank account.']:[1,p.bank?'Open to ages 18 to 50; enter your age to confirm.':'Open a bank account first (see PM Jan Dhan).'];}},
+ {n:'PM Suraksha Bima',i:'shield',b:'₹2 lakh cover for accidental death or full disability for about ₹20 a year.',d:'Bank account, Aadhaar',w:'Your bank branch or net banking',
+  r:p=>{const ok=p.age===''||(p.age>=18&&p.age<=70);if(!ok)return[0];return p.bank&&p.age!==''?[2,'You are aged 18 to 70 with a bank account.']:[1,p.bank?'Open to ages 18 to 70; enter your age to confirm.':'Open a bank account first.'];}},
+ {n:'Atal Pension Yojana',i:'rupee',b:'A fixed monthly pension of ₹1,000 to ₹5,000 from age 60, depending on what you contribute.',d:'Bank account, mobile number, Aadhaar',w:'Your bank branch',
+  r:p=>{const ok=p.age===''||(p.age>=18&&p.age<=40);if(!ok)return[0];return p.bank&&p.age!==''?[2,'You are aged 18 to 40 with a bank account. Not open to income-tax payers.']:[1,p.bank?'Open to ages 18 to 40; enter your age to confirm.':'Open a bank account first.'];}},
+ {n:'Ayushman Bharat PM-JAY',i:'heart',b:'Health cover of ₹5 lakh per family per year in listed hospitals.',d:'Aadhaar, ration card, eligibility check',w:'mera.pmjay.gov.in or an empanelled hospital',
+  r:p=>p.age!==''&&p.age>=70?[2,'Everyone aged 70 and above can get this cover.']:p.bpl?[2,'Poor households on the official list are covered.']:['vendor','farmer','artisan','labour','home'].includes(p.job)?[1,'Check on the PM-JAY site whether your household is on the eligibility list.']:[0]},
+ {n:'PM Ujjwala Yojana',i:'flame',b:'A free LPG connection for women from poor households.',d:'Aadhaar, ration card, bank account, BPL proof',w:'Nearest LPG distributor',
+  r:p=>p.gender==='female'&&p.nolpg?(p.bpl?[2,'You are a woman from a ration-card household with no LPG connection.']:[1,'Needs poor-household (BPL) proof; check at the distributor.']):[0]},
+ {n:'PM Awas Yojana (Gramin)',i:'home',b:'Help to build a pucca house for rural families without one (about ₹1.2 lakh in plain areas).',d:'Aadhaar, bank account, job card',w:'Gram Panchayat or block office',
+  r:p=>p.area==='rural'&&p.nohouse?(p.bpl?[2,'You live in a village without a pucca house and have a ration card.']:[1,'Selection uses the housing survey list; ask the Gram Panchayat.']):[0]},
+ {n:'MGNREGA',i:'hat',b:'Up to 100 days of guaranteed paid unskilled work a year for rural households.',d:'Job card (apply at Gram Panchayat), Aadhaar, bank account',w:'Gram Panchayat',
+  r:p=>p.area!=='rural'?[0]:(p.job==='labour'||p.bpl)?[2,'Rural household that can use paid manual work.']:[1,'Any rural adult willing to do manual work can register.']},
+ {n:'Old Age Pension (NSAP)',i:'user',b:'Monthly pension for the elderly in poor households (central share ₹200 to ₹500; many states add more).',d:'Age proof, BPL proof, bank account',w:'Gram Panchayat or municipal office',
+  r:p=>p.age!==''&&p.age>=60?(p.bpl?[2,'You are 60 or above in a ration-card household.']:[1,'Needs BPL status; check with your state social-welfare office.']):[0]},
+ {n:'Sukanya Samriddhi',i:'heart',b:'A savings account for a girl child with a government-set interest rate and tax benefits.',d:'Girl\'s birth certificate, parent ID and address proof',w:'Post office or bank',
+  r:p=>p.girl?[2,'You have a daughter under 10.']:[0]},
+ {n:'PM Matru Vandana',i:'heart',b:'Cash support of ₹5,000 in instalments for a first child, for nutrition and rest.',d:'Aadhaar, bank account, health-card or pregnancy proof',w:'Anganwadi centre or health centre',
+  r:p=>p.preg?[2,'You are expecting or recently had your first child.']:[0]},
+ {n:'PM Jan Dhan Yojana',i:'bank',b:'A zero-balance bank account with a RuPay debit card and accident cover.',d:'Aadhaar or other ID',w:'Any bank branch or banking correspondent',
+  r:p=>!p.bank?[2,'You do not have a bank account yet, and most schemes pay into one.']:[0]},
+ {n:'e-Shram card',i:'id',b:'A national ID for unorganised workers with free accident insurance of ₹2 lakh.',d:'Aadhaar, mobile linked to Aadhaar, bank account',w:'eshram.gov.in or a CSC',
+  r:p=>{const ageOk=p.age===''||(p.age>=16&&p.age<=59);if(!ageOk)return[0];return['labour','vendor','artisan'].includes(p.job)?[2,'You work in the unorganised sector and are aged 16 to 59.']:p.job==='farmer'?[1,'Agricultural workers can register.']:[0];}}
+];
+let shown=[];
+function schemeCard({s,r}){
+  return `<article class="sch ${r[0]===2?'yes':'maybe'}"><div class="bd">${ic(s.i)}</div><div><h3>${esc(s.n)} <span class="tag">${r[0]===2?'Likely':'Check'}</span></h3>
+   <p>${esc(s.b)}</p><details><summary>Why, documents, where to apply${ic('chev','chev')}</summary><dl><dt>Why</dt><dd>${esc(r[1])}</dd><dt>Documents</dt><dd>${esc(s.d)}</dd><dt>Apply at</dt><dd>${esc(s.w)}</dd></dl></details></div></article>`;
+}
+function renderSchemes(){
+  const p=S.prof;const res=SCHEMES.map(s=>({s,r:s.r(p)})).filter(x=>x.r[0]>0).sort((a,b)=>b.r[0]-a.r[0]);
+  shown=res;
+  const likely=res.filter(x=>x.r[0]===2),maybe=res.filter(x=>x.r[0]===1);
+  $('#resHead').textContent=likely.length?`${likely.length} scheme${likely.length>1?'s':''} for you`:(maybe.length?'Worth checking':'No matches yet');
+  const list=UI.moreSchemes?res:likely.length?likely:maybe;
+  $('#results').innerHTML=list.length?list.map(schemeCard).join(''):'<p class="hint">Choose what you do above.</p>';
+  const hidden=UI.moreSchemes?0:(likely.length?maybe.length:0);
+  const mb=$('#moreSchemes');
+  mb.hidden=!(hidden>0||(UI.moreSchemes&&maybe.length>0&&likely.length>0));
+  mb.querySelector('span').textContent=UI.moreSchemes?'Show only likely':`Show ${maybe.length} more to check`;
+  mb.querySelector('.ic').style.transform=UI.moreSchemes?'rotate(180deg)':'';
+}
+$('#moreSchemes').addEventListener('click',()=>{UI.moreSchemes=!UI.moreSchemes;renderSchemes();});
+$('#speakSchemes').addEventListener('click',()=>{
+  const names=shown.filter(x=>x.r[0]===2).map(x=>x.s.n);
+  say(names.length?(S.lang.startsWith('hi')?'आप इन योजनाओं के लिए पात्र हो सकते हैं: ':'You may be eligible for: ')+names.join(', '):(S.lang.startsWith('hi')?'अभी कोई पक्की योजना नहीं मिली।':'No sure matches yet.'));
+});
+
+/* ---------- impact ---------- */
+function renderImpact(){
+  const real=S.entries.filter(e=>!e.sample);const rev=real.filter(e=>e.ok!==null);
+  const good=rev.filter(e=>e.ok===true).length;const acc=rev.length?Math.round(100*good/rev.length):null;
+  const days=new Set(real.map(e=>e.day)).size;
+  $('#impTiles').innerHTML=`<div class="tile sale"><div class="bd">${ic('list')}</div><b>${real.length}</b><small>Real entries</small></div><div class="tile profit"><div class="bd">${ic('check')}</div><b>${acc===null?'–':acc+'%'}</b><small>Accuracy · ${rev.length} checked</small></div><div class="tile exp"><div class="bd">${ic('book')}</div><b>${days}</b><small>Days recorded</small></div>`;
+  $('#pilotNote').textContent=S.pilot>0?`Goal: ${S.pilot} vendors for 4 weeks. How many keep using it is the number that proves demand.`:'Enter how many vendors you plan to enrol.';
+  const m=S.vend*S.price,l=S.vend*(S.loan/100)*S.comm;
+  $('#revTiles').innerHTML=`<div class="tile sale"><div class="bd">${ic('rupee')}</div><b>${inr(m)}</b><small>Subscriptions / month</small></div><div class="tile exp"><div class="bd">${ic('bank')}</div><b>${inr(l)}</b><small>Loan fees / month</small></div><div class="tile profit"><div class="bd">${ic('up')}</div><b>${inr(m+l)}</b><small>Total / month</small></div>`;
+}
+$('#pilot').value=S.pilot;$('#sVend').value=S.vend;$('#sPrice').value=S.price;$('#sLoan').value=S.loan;$('#sComm').value=S.comm;
+[['#pilot','pilot'],['#sVend','vend'],['#sPrice','price'],['#sLoan','loan'],['#sComm','comm']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=Math.max(0,+e.target.value||0);save();renderImpact();}));
+
+/* ---------- shell ---------- */
+$('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('#lang').value=S.lang;
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();renderKhata();});
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+name);
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){showTab(t.dataset.tab);try{history.replaceState(null,'','#'+t.dataset.tab);}catch(x){}}});
+const h=(location.hash||'').slice(1);if(['khata','yojana','impact'].includes(h))showTab(h);
+window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(['khata','yojana','impact'].includes(n))showTab(n);});
+
+renderForm();renderKhata();renderSchemes();renderImpact();
+})();
+</script>
+</body>
+</html>
