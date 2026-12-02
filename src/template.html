@@ -454,7 +454,7 @@ body{min-height:100vh}
           <div class="composer">
             <button class="mic" id="khMic" aria-label="Speak your sales and purchases" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
             <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <textarea class="say" id="say" rows="2" placeholder="5 kilo aloo becha 200 mein, 120 ka maal laya" aria-label="What you sold or bought"></textarea>
+            <textarea class="say" id="say" data-notr rows="2" placeholder="5 kilo aloo becha 200 mein, 120 ka maal laya" aria-label="What you sold or bought"></textarea>
             <button class="send" id="khAdd" type="button" aria-label="Add to khata"><svg class="ic"><use href="#i-send"/></svg></button>
           </div>
           <div class="status" id="khStatus" role="status" aria-live="polite">Tap the mic and speak, or type and press Enter.</div>
@@ -825,7 +825,7 @@ function addFromText(){
   const text=$('#say').value.trim();const st=$('#khStatus');
   if(!text){setStatus(st,'Say or type something first.',true);return;}
   const r=BoloParser.parse(text);
-  if(!r.entries.length){setStatus(st,'No amount found. Try: "5 kilo aloo becha 200 mein".',true);return;}
+  if(!r.entries.length){setStatus(st,BoloI18n.tr('No amount found. Try: "5 kilo aloo becha 200 mein".'),true);return;}
   const now=new Date();
   r.entries.forEach((e,i)=>S.entries.push({id:'e'+now.getTime()+i,day:dayKey(now),ts:now.getTime()+i,type:e.type,item:e.item,qty:e.qty,unit:e.unit,amount:e.amount,sample:false,ok:null}));
   const sum=r.entries.map(e=>(e.type==='sale'?'Sale ':'Expense ')+inr(e.amount)+(e.item!=='—'?' · '+e.item:'')).join('  |  ');
@@ -926,8 +926,17 @@ function renderInsights(){
   else if(tt.p<0)out.push(['r','down','Today is running at a loss. Check what you paid for stock.']);
   $('#insights').innerHTML=out.length?out.map(([c,i,t])=>`<p><span class="ib2 ${c}">${ic(i)}</span><span>${esc(t)}</span></p>`).join(''):'<p class="hint">Insights appear once you have a few days of entries.</p>';
 }
-const CHEAT=[['Sale','','5 kilo aloo becha 200 mein'],['Spent','e','120 ka maal laya'],['Both','m','2 kilo pyaz becha 80, 150 ka maal laya'],['Per kilo','','3 kilo tamatar 40 rupaye kilo ke hisab se becha'],['In words','m','paanch sau pachas ka maal laya'],['Hindi','','आज 3 किलो टमाटर बेचा 120 रुपये में']];
-$('#cheatList').innerHTML=CHEAT.map(([k,c,t])=>`<button class="cheatrow" type="button" data-say="${esc(t)}"><span class="k ${c}">${k}</span><span class="t">${esc(t)}</span><span class="go2">${ic('plus')}</span></button>`).join('');
+const UL=()=>{const c=(S.lang||'en-IN').split('-')[0];return BoloParser.examples[c]?c:'en';};
+const EXN=()=>BoloParser.examples[UL()];
+function renderCheat(){
+  const x=EXN(),L=['Sale','Spent','Both','Per kilo','In words'],C=['','e','m','','m'];
+  const rows=L.map((k,i)=>[k,C[i],x[i]]);
+  if(UL()==='en')rows.push(['Hindi','',BoloParser.examples.hi[0]]);
+  $('#cheatList').innerHTML=rows.map(([k,c,t])=>`<button class="cheatrow" type="button" data-say="${esc(t)}"><span class="k ${c}">${k}</span><span class="t">${esc(t)}</span><span class="go2">${ic('plus')}</span></button>`).join('');
+  const say=$('#say');if(say)say.placeholder=x[0]+', '+x[1];
+  BoloI18n.apply&&BoloI18n.apply();
+}
+renderCheat();
 $('#cheatList').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;$('#say').value=b.dataset.say;addFromText();});
 function seg(id,attr,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr]);});}
 seg('#chartView','v',v=>{UI.chartView=v;renderChart();});
@@ -1248,7 +1257,7 @@ addEventListener('resize',()=>{if(tI>=0)tourShow();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tI>=0)tourEnd();else if(curSheet)closeSheet();}});
 $('#replayTour').addEventListener('click',tourStart);$('#replayTour2').addEventListener('click',tourStart);
 $('#replayIntro').addEventListener('click',()=>{try{sessionStorage.removeItem('bolo.intro');}catch(e){}location.reload();});
-$('#tryEx').addEventListener('click',()=>{closeSheet();showTab('khata');setTimeout(()=>{$('#say').value='5 kilo aloo becha 200 mein, 120 ka maal laya';addFromText();},600);});
+$('#tryEx').addEventListener('click',()=>{closeSheet();showTab('khata');setTimeout(()=>{$('#say').value=EXN()[0]+', '+EXN()[1];addFromText();},600);});
 
 /* developer API playground */
 async function run(label,path,opt){
@@ -1257,7 +1266,7 @@ async function run(label,path,opt){
   try{const r=await api(path,opt);out.textContent=label+'\n→ '+r.status+'\n\n'+JSON.stringify(r.body,null,2);}
   catch(e){out.textContent='Could not reach the server.';}
 }
-$('#apiParse').addEventListener('click',()=>{const text=$('#say').value.trim()||'5 kilo aloo becha 200 mein, 120 ka maal laya';run('POST /api/parse  {"text":"'+text+'"}','/api/parse',{method:'POST',body:JSON.stringify({text})});});
+$('#apiParse').addEventListener('click',()=>{const text=$('#say').value.trim()||(EXN()[0]+', '+EXN()[1]);run('POST /api/parse  {"text":"'+text+'"}','/api/parse',{method:'POST',body:JSON.stringify({text})});});
 $('#apiSchemes').addEventListener('click',()=>run('POST /api/schemes  {"profile": <your profile>}','/api/schemes',{method:'POST',body:JSON.stringify({profile:S.prof})}));
 $('#apiHealth').addEventListener('click',()=>run('GET /api/health','/api/health'));
 
@@ -1369,7 +1378,7 @@ $('#admRefresh').addEventListener('click',loadAdmin);
 /* ---------- shell ---------- */
 $('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
 $('#lang').value=S.lang;
-$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();BoloI18n.set(S.lang);renderKhata();renderForm();renderSchemes();renderImpact();$('#lang').blur();});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();BoloI18n.set(S.lang);renderCheat();renderKhata();renderForm();renderSchemes();renderImpact();$('#lang').blur();});
 function showTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
   document.querySelectorAll('.panel').forEach(p=>{const on=p.id==='p-'+name;p.hidden=!on;p.classList.toggle('show',on);});
