@@ -333,9 +333,9 @@ body{min-height:100vh}
 .lcard h1{font-size:26px;letter-spacing:-.03em;text-align:center;margin:0}
 .lcard .lp{text-align:center;color:var(--muted);font-size:15px;margin:-6px 0 0}
 .lcard .seg{align-self:center}
-.lcard form{display:flex;flex-direction:column;gap:12px}
-.lcard input{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px 14px;width:100%;min-width:0}
-.lcard input:focus{outline:none;border-color:var(--accent);background:var(--card)}
+.lcard form,.lf{display:flex;flex-direction:column;gap:12px}.lcard form[hidden],.lf[hidden]{display:none}.llinks{display:flex;flex-direction:column;gap:2px;align-items:center}.llinks .lnk[hidden]{display:none}.demo{font-size:13px;color:var(--text-warning,#9a6700);background:rgba(255,193,7,.14);border-radius:12px;padding:10px 12px;text-align:center}
+.lcard select{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px 14px;width:100%;appearance:none;-webkit-appearance:none}.lcard input,.lcard select.x{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+.lcard input:focus,.lcard select:focus{outline:none;border-color:var(--accent);background:var(--card)}
 .lcard .btn{justify-content:center;padding:13px 20px}
 .lcard .status{margin-top:0;text-align:center}
 .lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--accent);cursor:pointer;padding:4px;align-self:center}
@@ -411,19 +411,51 @@ body{min-height:100vh}
     <div class="lmk"><svg class="ic"><use href="#i-mic"/></svg></div>
     <h1 id="lTitle">Welcome to Bolo</h1>
     <p class="lp" id="lSub">Create an account to begin.</p>
-    <div class="seg" id="lRole" role="group" aria-label="Sign in as"><button type="button" data-r="user" aria-pressed="true">Vendor</button><button type="button" data-r="admin" aria-pressed="false">Admin</button></div>
-    <form id="lForm" autocomplete="off" novalidate>
-      <div id="lUser" style="display:flex;flex-direction:column;gap:12px">
-        <input type="text" id="lName" placeholder="Your name" aria-label="Your name" autocomplete="name">
-        <input type="tel" id="lPhone" placeholder="User ID (mobile number)" aria-label="User ID (mobile number)" inputmode="numeric" maxlength="10" autocomplete="username">
-        <input type="password" id="lPin" placeholder="Password (at least 4 characters)" aria-label="Password (at least 4 characters)" autocomplete="current-password">
-      </div>
-      <div id="lAdmin" hidden><input type="password" id="lPass" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password"></div>
-      <div class="status" id="lStatus" role="status" aria-live="polite"></div>
-      <button class="btn" id="lGo" type="submit">Create account and start</button>
+    <form id="fLogin" data-v="login" autocomplete="on" novalidate>
+      <input type="text" id="liId" placeholder="User ID" aria-label="User ID" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <input type="password" id="liPw" placeholder="Password" aria-label="Password" autocomplete="current-password">
+      <div class="status" id="liSt" role="status" aria-live="polite"></div>
+      <button class="btn" type="submit">Sign in</button>
+      <button class="lnk" type="button" data-go="forgot">Forgot password?</button>
     </form>
-    <button class="lnk" id="lSwitch" type="button">New here? Create an account</button>
-    <button class="lnk" id="lGuest" type="button">Continue as guest</button>
+    <form id="fSignup" data-v="signup" autocomplete="off" hidden novalidate>
+      <select id="suType" aria-label="Card type"><option value="vendor">Vendor card</option><option value="kisan">Kisan card</option></select>
+      <input type="text" id="suCard" placeholder="Card number" aria-label="Card number" autocapitalize="characters" spellcheck="false">
+      <input type="tel" id="suPhone" placeholder="Phone number" aria-label="Phone number" inputmode="numeric" maxlength="10" autocomplete="tel-national">
+      <input type="email" id="suMail" placeholder="Email" aria-label="Email" autocomplete="email" autocapitalize="none" spellcheck="false">
+      <input type="text" id="suId" placeholder="Choose a user ID" aria-label="Choose a user ID" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24">
+      <input type="password" id="suPw" placeholder="Create password" aria-label="Create password" autocomplete="new-password">
+      <div class="status" id="suSt" role="status" aria-live="polite"></div>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <form id="fForgot" data-v="forgot" autocomplete="off" hidden novalidate>
+      <div id="fgA" class="lf">
+        <div class="seg" id="fgM" role="group" aria-label="Send the code to"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="email" aria-pressed="false">Email</button></div>
+        <input type="tel" id="fgC" placeholder="Phone number" aria-label="Phone number" inputmode="numeric" maxlength="10" autocapitalize="none">
+        <div class="status" id="fgSt" role="status" aria-live="polite"></div>
+        <button class="btn" type="submit">Send OTP</button>
+      </div>
+      <div id="fgB" class="lf" hidden>
+        <div class="demo" id="fgDemo" role="status"></div>
+        <input type="text" id="fgOtp" placeholder="6-digit OTP" aria-label="6-digit OTP" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <input type="password" id="fgPw" placeholder="New password" aria-label="New password" autocomplete="new-password">
+        <div class="status" id="fgSt2" role="status" aria-live="polite"></div>
+        <button class="btn" type="submit">Reset password and sign in</button>
+        <button class="lnk" type="button" id="fgBack">Use a different phone or email</button>
+      </div>
+    </form>
+    <form id="fAdmin" data-v="admin" autocomplete="on" hidden novalidate>
+      <input type="text" id="adId" placeholder="Admin ID" aria-label="Admin ID" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <input type="password" id="adPw" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password">
+      <div class="status" id="adSt" role="status" aria-live="polite"></div>
+      <button class="btn" type="submit">Sign in as admin</button>
+    </form>
+    <div class="llinks" id="lLinks">
+      <button class="lnk" type="button" data-go="signup" data-in="login">New user? Create account</button>
+      <button class="lnk" type="button" data-go="login" data-in="signup forgot admin">Back to sign in</button>
+      <button class="lnk" type="button" data-go="admin" data-in="login">Admin sign in</button>
+      <button class="lnk" type="button" id="lGuest" data-in="login">Continue as guest</button>
+    </div>
     <p class="lfine" id="lFine">Your account and password stay on this phone. Nothing is sent to a server.</p>
   </div>
 </section>
@@ -1287,29 +1319,24 @@ async function hashPw(pw,phone,salt){
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
   catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h;}
 }
-let LROLE='user',LNEW=true;
-function paintLogin(){
-  const admin=LROLE==='admin',any=Object.keys(users()).length>0;
-  if(!any)LNEW=true;
-  $('#lUser').style.display=admin?'none':'flex';$('#lAdmin').hidden=!admin;
-  $('#lName').hidden=!LNEW;
-  const m=!admin&&!LNEW;
-  $('#lTitle').textContent=admin?'Admin sign in':m?'Welcome back':'Welcome to Bolo';
-  $('#lSub').textContent=admin?'For people who manage Bolo.':m?'Enter your user ID and password.':'Create an account to begin.';
-  $('#lGo').textContent=admin?'Sign in':m?'Sign in':'Create account and start';
-  $('#lSwitch').hidden=admin||!any;
-  $('#lSwitch').textContent=LNEW?'Already have an account? Sign in':'New here? Create an account';
-  $('#lGuest').hidden=admin;
-  $('#lFine').textContent=admin?'Admin access is checked by the server. Sessions last 8 hours.':'Your account and password stay on this phone. Nothing is sent to a server.';
-  $('#lPin').autocomplete=LNEW?'new-password':'current-password';
-  setStatus($('#lStatus'),'');
+let LV='login';
+const VT={login:['Welcome back','Enter your user ID and password.'],signup:['Create account','Tell us who you are.'],forgot:['Reset password','We will send a code to your phone or email.'],admin:['Admin sign in','For people who manage Bolo.']};
+const VF={login:'fLogin',signup:'fSignup',forgot:'fForgot',admin:'fAdmin'};
+const mailOk=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+const idOk=x=>/^[a-z0-9._]{3,24}$/.test(x);
+function goView(v){
+  LV=v;
+  Object.entries(VF).forEach(([k,id])=>{$('#'+id).hidden=k!==v;});
+  document.querySelectorAll('#lLinks [data-in]').forEach(b=>{b.hidden=!b.dataset.in.split(' ').includes(v);});
+  $('#lTitle').textContent=BoloI18n.tr(VT[v][0]);$('#lTitle').dataset.k=VT[v][0];
+  $('#lSub').textContent=BoloI18n.tr(VT[v][1]);
+  $('#lFine').textContent=BoloI18n.tr(v==='admin'?'Admin access is checked by the server. Sessions last 8 hours.':'Your account and password stay on this phone. Nothing is sent to a server.');
+  document.querySelectorAll('#login .status').forEach(x=>setStatus(x,''));
+  if(v==='forgot')fgReset();
+  BoloI18n.apply&&BoloI18n.apply();
 }
-function showLogin(){
-  $('#login').hidden=false;LROLE='user';LNEW=Object.keys(users()).length===0;
-  document.querySelectorAll('#lRole button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.r==='user')));
-  const last=sget(localStorage,'bolo.last');if(last&&!$('#lPhone').value)$('#lPhone').value=last;
-  paintLogin();
-}
+function paintLogin(){goView(LV);}
+function showLogin(){$('#login').hidden=false;const last=sget(localStorage,'bolo.last');if(last&&!$('#liId').value)$('#liId').value=last;goView('login');}
 async function finishLogin(role,name){
   $('#login').hidden=true;
   const b=$('#acctBtn');b.hidden=false;b.textContent=(name||'B').trim().charAt(0).toUpperCase()||'B';
@@ -1321,45 +1348,97 @@ async function finishLogin(role,name){
 function signOut(){
   sset(localStorage,'bolo.sess',null);sset(sessionStorage,'bolo.sess',null);sset(sessionStorage,'bolo.atok',null);
   closeSheet();$('#acctBtn').hidden=true;$('#t-admin').hidden=true;showTab('khata');
-  ['#lPin','#lPass','#lName','#lPhone'].forEach(s=>$(s).value='');showLogin();
+  document.querySelectorAll('#login input').forEach(i=>i.value='');showLogin();
 }
-document.querySelectorAll('#lRole button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#lRole button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));LROLE=b.dataset.r;paintLogin();
-}));
-$('#lSwitch').addEventListener('click',()=>{LNEW=!LNEW;paintLogin();});
+document.querySelectorAll('#lLinks [data-go]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.go)));
+document.querySelector('#fLogin [data-go]').addEventListener('click',()=>goView('forgot'));
 $('#lGuest').addEventListener('click',()=>{sset(localStorage,'bolo.sess','guest');finishLogin('guest','');});
 $('#acctBtn').addEventListener('click',()=>openSheet('acctSheet'));
 $('#acOut').addEventListener('click',signOut);
-$('#lForm').addEventListener('submit',async e=>{
-  e.preventDefault();const st=$('#lStatus'),go=$('#lGo');go.disabled=true;
+const T=s=>BoloI18n.tr(s);
+const keyOf=id=>String(id||'').trim().toLowerCase();
+function findBy(all,f,v){return Object.keys(all).find(k=>f(all[k])===v);}
+
+// ---- sign in
+$('#fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#liSt'),btn=e.target.querySelector('.btn');btn.disabled=true;
   try{
-    if(LROLE==='admin'){
-      const pw=$('#lPass').value;if(!pw){setStatus(st,'Enter the admin password.',true);return;}
-      setStatus(st,'Checking…');
-      let r;try{r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})});}catch(x){setStatus(st,'Could not reach the server.',true);return;}
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok){setStatus(st,j.error||'Sign in failed.',true);return;}
-      sset(sessionStorage,'bolo.sess','admin');sset(sessionStorage,'bolo.atok',j.token);$('#lPass').value='';finishLogin('admin','Admin');return;
-    }
-    const phone=$('#lPhone').value.replace(/\D/g,''),pw=$('#lPin').value;
-    if(!/^[6-9]\d{9}$/.test(phone)){setStatus(st,'Enter a 10-digit Indian mobile number.',true);return;}
-    if(pw.length<4){setStatus(st,'Password must be at least 4 characters.',true);return;}
+    const k=keyOf($('#liId').value),pw=$('#liPw').value,all=users();
+    if(!k||!pw){setStatus(st,T('Enter your user ID and password.'),true);return;}
+    const u=all[k];
+    if(!u){setStatus(st,T('No account with that user ID on this phone. Create one first.'),true);return;}
+    if(await hashPw(pw,k,u.salt)!==u.hash){setStatus(st,T('Wrong user ID or password.'),true);return;}
+    sset(localStorage,'bolo.last',k);sset(localStorage,'bolo.sess','user');$('#liPw').value='';finishLogin('user',u.name||k);
+  }finally{btn.disabled=false;}
+});
+
+// ---- new user
+$('#fSignup').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#suSt'),btn=e.target.querySelector('.btn');btn.disabled=true;
+  try{
+    const type=$('#suType').value,card=$('#suCard').value.trim().toUpperCase(),phone=$('#suPhone').value.replace(/\D/g,''),mail=$('#suMail').value.trim().toLowerCase(),id=keyOf($('#suId').value),pw=$('#suPw').value;
+    if(card.length<4){setStatus(st,T('Enter your card number.'),true);return;}
+    if(!/^[6-9]\d{9}$/.test(phone)){setStatus(st,T('Enter a 10-digit Indian mobile number.'),true);return;}
+    if(!mailOk(mail)){setStatus(st,T('Enter a valid email address.'),true);return;}
+    if(!idOk(id)){setStatus(st,T('User ID: 3 to 24 letters, numbers, dot or underscore.'),true);return;}
+    if(pw.length<4){setStatus(st,T('Password must be at least 4 characters.'),true);return;}
     const all=users();
-    if(!LNEW){
-      const u=all[phone];
-      if(!u){setStatus(st,'No account with that user ID on this phone. Create one first.',true);return;}
-      if(await hashPw(pw,phone,u.salt)!==u.hash){
-        setStatus(st,'Wrong user ID or password.',true);return;
-      }
-      sset(localStorage,'bolo.last',phone);sset(localStorage,'bolo.sess','user');$('#lPin').value='';finishLogin('user',u.name);return;
-    }
-    const name=$('#lName').value.trim();
-    if(name.length<2){setStatus(st,'Enter your name.',true);return;}
-    if(all[phone]){setStatus(st,'An account with that user ID already exists. Sign in instead.',true);return;}
+    if(all[id]){setStatus(st,T('That user ID is taken. Try another.'),true);return;}
+    if(findBy(all,u=>u.phone,phone)||all[phone]){setStatus(st,T('An account with that phone number already exists. Sign in instead.'),true);return;}
+    if(findBy(all,u=>u.email,mail)){setStatus(st,T('An account with that email already exists. Sign in instead.'),true);return;}
     const salt=Math.random().toString(36).slice(2,10);
-    all[phone]={name,salt,hash:await hashPw(pw,phone,salt)};saveUsers(all);
-    sset(localStorage,'bolo.last',phone);sset(localStorage,'bolo.sess','user');$('#lPin').value='';finishLogin('user',name);
-  }finally{go.disabled=false;}
+    all[id]={name:id,type,card,phone,email:mail,salt,hash:await hashPw(pw,id,salt),made:Date.now()};saveUsers(all);
+    sset(localStorage,'bolo.last',id);sset(localStorage,'bolo.sess','user');$('#suPw').value='';finishLogin('user',id);
+  }finally{btn.disabled=false;}
+});
+
+// ---- forgot password: phone or email OTP (demo mode until an SMS/email service is connected)
+let FG={m:'phone',key:null,code:null,exp:0,tries:0};
+function fgReset(){FG={m:FG.m||'phone',key:null,code:null,exp:0,tries:0};$('#fgA').hidden=false;$('#fgB').hidden=true;$('#fgOtp').value='';$('#fgPw').value='';fgPaint();}
+function fgPaint(){
+  document.querySelectorAll('#fgM button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===FG.m)));
+  const c=$('#fgC');c.type=FG.m==='phone'?'tel':'email';c.maxLength=FG.m==='phone'?10:80;c.inputMode=FG.m==='phone'?'numeric':'email';
+  c.placeholder=T(FG.m==='phone'?'Phone number':'Email');c.setAttribute('aria-label',c.placeholder);
+}
+document.querySelectorAll('#fgM button').forEach(b=>b.addEventListener('click',()=>{FG.m=b.dataset.m;$('#fgC').value='';setStatus($('#fgSt'),'');fgPaint();}));
+$('#fgBack').addEventListener('click',()=>{fgReset();});
+$('#fForgot').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!$('#fgA').hidden){
+    const st=$('#fgSt'),v=$('#fgC').value.trim().toLowerCase(),all=users();
+    let k;
+    if(FG.m==='phone'){const ph=v.replace(/\D/g,'');if(!/^[6-9]\d{9}$/.test(ph)){setStatus(st,T('Enter a 10-digit Indian mobile number.'),true);return;}k=findBy(all,u=>u.phone,ph)||(all[ph]?ph:undefined);}
+    else{if(!mailOk(v)){setStatus(st,T('Enter a valid email address.'),true);return;}k=findBy(all,u=>u.email,v);}
+    if(!k){setStatus(st,T('No account found with that phone number or email on this phone.'),true);return;}
+    FG.key=k;FG.code=String(Math.floor(100000+Math.random()*900000));FG.exp=Date.now()+5*60*1000;FG.tries=0;
+    $('#fgDemo').textContent=T('Demo mode: no SMS or email is sent yet. Your code is {0}.').replace('{0}',FG.code);
+    $('#fgA').hidden=true;$('#fgB').hidden=false;$('#fgOtp').focus();
+    return;
+  }
+  const st=$('#fgSt2'),otp=$('#fgOtp').value.replace(/\D/g,''),pw=$('#fgPw').value;
+  if(Date.now()>FG.exp){setStatus(st,T('That code has expired. Request a new one.'),true);return;}
+  if(FG.tries>=5){setStatus(st,T('Too many wrong codes. Request a new one.'),true);return;}
+  if(otp!==FG.code){FG.tries++;setStatus(st,T('Wrong code. Try again.'),true);return;}
+  if(pw.length<4){setStatus(st,T('Password must be at least 4 characters.'),true);return;}
+  const all=users(),u=all[FG.key];if(!u){setStatus(st,T('No account found with that phone number or email on this phone.'),true);return;}
+  u.salt=Math.random().toString(36).slice(2,10);u.hash=await hashPw(pw,FG.key,u.salt);delete u.legacy;saveUsers(all);
+  try{sset(localStorage,'bolo.user',null);}catch(x){}
+  sset(localStorage,'bolo.last',FG.key);sset(localStorage,'bolo.sess','user');
+  const nm=u.name||FG.key;FG.code=null;$('#fgPw').value='';$('#fgOtp').value='';finishLogin('user',nm);
+});
+
+// ---- admin
+$('#fAdmin').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#adSt'),btn=e.target.querySelector('.btn');btn.disabled=true;
+  try{
+    const id=$('#adId').value.trim(),pw=$('#adPw').value;
+    if(!id||!pw){setStatus(st,T('Enter the admin ID and password.'),true);return;}
+    setStatus(st,T('Checking…'));
+    let r;try{r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,password:pw})});}catch(x){setStatus(st,T('Could not reach the server.'),true);return;}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){setStatus(st,j.error?T(j.error):T('Sign in failed.'),true);return;}
+    sset(sessionStorage,'bolo.sess','admin');sset(sessionStorage,'bolo.atok',j.token);$('#adPw').value='';finishLogin('admin','Admin');
+  }finally{btn.disabled=false;}
 });
 async function loadAdmin(){
   const st=$('#admStatus');setStatus(st,'Loading…');
@@ -1378,7 +1457,7 @@ $('#admRefresh').addEventListener('click',loadAdmin);
 /* ---------- shell ---------- */
 $('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
 $('#lang').value=S.lang;
-$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();BoloI18n.set(S.lang);renderCheat();renderKhata();renderForm();renderSchemes();renderImpact();$('#lang').blur();});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();BoloI18n.set(S.lang);renderCheat();if(!$('#login').hidden)goView(LV);renderKhata();renderForm();renderSchemes();renderImpact();$('#lang').blur();});
 function showTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
   document.querySelectorAll('.panel').forEach(p=>{const on=p.id==='p-'+name;p.hidden=!on;p.classList.toggle('show',on);});
