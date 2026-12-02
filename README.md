@@ -23,7 +23,7 @@ Millions of vendors track money in their heads or on scraps of paper. They do no
 | 7-day chart | Sales versus expenses, plus best sellers |
 | Income statement | Self-declared statement with period, totals, average daily profit and an estimated monthly profit, copyable as text or CSV |
 | Languages | The whole interface switches language with the voice language: Hindi in full, and the main screens in Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam and Punjabi (English fallback for the rest) |
-| Sign in | Vendors create a profile on first visit (name, mobile, 4-digit PIN, kept on the device only) and sign in with the PIN after that, or continue as a guest. Admins sign in with a password checked by the server (`ADMIN_PASSWORD` env var, 8-hour signed token) and get an Admin tab with live server status |
+| Sign in | Vendors create a profile on first visit (name, mobile number as user ID, password; kept on the device only) and after that sign in with just user ID and password, or continue as a guest. Admins sign in with a password checked by the server (`ADMIN_PASSWORD` env var, 8-hour signed token) and get an Admin tab with live server status |
 | Scheme finder | 59 central schemes in 8 categories (business, farming, health, home, education, skills, insurance and pension, food and support), matched to age, occupation, area, gender, caste/minority/disability and household details. State schemes vary and are not listed |
 | Accuracy tracking | Mark each entry correct or wrong. The Impact tab turns this into a parsing accuracy figure for pilots |
 | Earnings model | Adjustable calculator for subscription and loan-referral revenue |
