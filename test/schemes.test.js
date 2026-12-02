@@ -1,0 +1,13 @@
+const B = require('../src/schemes.js');
+let failed = 0;
+const names = p => B.match(p).map(x => x.s.n);
+const check = (n, c) => { if (!c) { failed++; console.log('FAIL', n); } else console.log('ok  ', n); };
+check('16 schemes', B.SCHEMES.length === 16);
+check('farmer with land gets PM-KISAN', names({ job: 'farmer', land: true }).includes('PM-KISAN'));
+check('urban vendor gets SVANidhi', names({ job: 'vendor', area: 'urban' }).includes('PM SVANidhi'));
+check('student under 18 gets no Jeevan Jyoti', !names({ job: 'student', age: 15, bank: true }).includes('PM Jeevan Jyoti Bima'));
+check('no bank account suggests Jan Dhan', names({ bank: false }).includes('PM Jan Dhan Yojana'));
+check('70+ gets Ayushman Bharat as likely', B.match({ age: 72 }).some(x => x.s.n.includes('PM-JAY') && x.r[0] === 2));
+check('artisan gets Vishwakarma', names({ job: 'artisan', age: 30 }).includes('PM Vishwakarma'));
+console.log(failed ? failed + ' failed' : 'All scheme tests passed');
+process.exit(failed ? 1 : 0);
