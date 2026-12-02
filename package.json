@@ -1,0 +1,12 @@
+{
+  "name": "bolo",
+  "version": "1.0.0",
+  "description": "Voice-first bookkeeping and government scheme finder for street vendors and small shopkeepers in India.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/parser.test.js",
+    "start": "npx --yes serve ."
+  }
+}
