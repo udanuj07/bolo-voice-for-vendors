@@ -323,6 +323,27 @@ body{min-height:100vh}
   .dash>.col>*{order:10}
   #composeCard{order:1!important}#heroCard{order:2!important}#chartCard{order:3!important}
 }
+
+/* login */
+#login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(900px 500px at 15% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent),radial-gradient(700px 500px at 100% 100%,rgba(191,90,242,.14),transparent),var(--bg)}
+#login[hidden]{display:none}
+.lcard{width:min(420px,100%);background:var(--card);border-radius:28px;padding:28px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;animation:rise .6s var(--ease) both}
+.lmk{width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,#0a84ff,#bf5af2);display:grid;place-items:center;color:#fff;margin:0 auto}
+.lmk .ic{width:26px;height:26px}
+.lcard h1{font-size:26px;letter-spacing:-.03em;text-align:center;margin:0}
+.lcard .lp{text-align:center;color:var(--muted);font-size:15px;margin:-6px 0 0}
+.lcard .seg{align-self:center}
+.lcard form{display:flex;flex-direction:column;gap:12px}
+.lcard input{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px 14px;width:100%;min-width:0}
+.lcard input:focus{outline:none;border-color:var(--accent);background:var(--card)}
+.lcard .btn{justify-content:center;padding:13px 20px}
+.lcard .status{margin-top:0;text-align:center}
+.lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--accent);cursor:pointer;padding:4px;align-self:center}
+.lfine{font-size:12px;color:var(--muted);text-align:center;margin:0}
+.acct{width:34px;height:34px;border-radius:50%;border:0;background:linear-gradient(135deg,#0a84ff,#bf5af2);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tab[hidden]{display:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border:0}.kv span:first-child{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -385,12 +406,35 @@ body{min-height:100vh}
   <button class="go" id="go" type="button">Get started</button>
 </section>
 
+<section id="login" aria-label="Sign in" hidden>
+  <div class="lcard">
+    <div class="lmk"><svg class="ic"><use href="#i-mic"/></svg></div>
+    <h1 id="lTitle">Welcome to Bolo</h1>
+    <p class="lp" id="lSub">Create your profile to begin.</p>
+    <div class="seg" id="lRole" role="group" aria-label="Sign in as"><button type="button" data-r="user" aria-pressed="true">Vendor</button><button type="button" data-r="admin" aria-pressed="false">Admin</button></div>
+    <form id="lForm" autocomplete="off" novalidate>
+      <div id="lUser" style="display:flex;flex-direction:column;gap:12px">
+        <input type="text" id="lName" placeholder="Your name" aria-label="Your name" autocomplete="name">
+        <input type="tel" id="lPhone" placeholder="Mobile number (10 digits)" aria-label="Mobile number" inputmode="numeric" maxlength="10" autocomplete="tel">
+        <input type="password" id="lPin" placeholder="4-digit PIN" aria-label="4-digit PIN" inputmode="numeric" maxlength="4" autocomplete="off">
+      </div>
+      <div id="lAdmin" hidden><input type="password" id="lPass" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password"></div>
+      <div class="status" id="lStatus" role="status" aria-live="polite"></div>
+      <button class="btn" id="lGo" type="submit">Create profile and start</button>
+    </form>
+    <button class="lnk" id="lSwitch" type="button" hidden>Not you? Create a new profile</button>
+    <button class="lnk" id="lGuest" type="button">Continue as guest</button>
+    <p class="lfine" id="lFine">Your profile and PIN stay on this phone. Nothing is sent to a server.</p>
+  </div>
+</section>
+
 <!-- ============ app ============ -->
 <nav class="nav" id="nav">
   <div class="nav-in">
     <div class="brand"><span class="mk"><svg class="ic"><use href="#i-mic"/></svg></span>Bolo <small lang="hi">बोलो</small></div>
     <div class="navr">
       <label class="pill" for="lang" data-notr><svg class="ic" style="width:16px;height:16px"><use href="#i-globe"/></svg><span class="sr">Voice language</span><select id="lang"></select></label>
+      <button class="acct" id="acctBtn" type="button" aria-label="Account" hidden>B</button>
       <button class="cbtn help" id="helpBtn" type="button" aria-label="How to use Bolo">?</button>
       <button class="cbtn" id="cloudBtn" type="button" aria-label="Cloud backup and sharing"><svg class="ic" style="width:18px;height:18px"><use href="#i-cloud"/></svg><i class="dot" id="srvDot"></i></button>
     </div>
@@ -544,6 +588,19 @@ body{min-height:100vh}
     </div>
   </section>
 
+  <!-- ADMIN -->
+  <section class="panel" id="p-admin" role="tabpanel" aria-labelledby="t-admin" hidden>
+    <div class="head"><div><h1>Admin console</h1><p>Live status of the Bolo server. Vendor profiles and khata stay on each vendor's phone, so they are not listed here.</p></div>
+      <button class="btn soft" id="admRefresh" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-refresh"/></svg>Refresh</button></div>
+    <div class="dash">
+      <div class="col">
+        <div class="card"><div class="tiles" id="admTiles"></div><div class="status" id="admStatus" role="status"></div></div>
+        <div class="card"><h2 style="margin-bottom:8px">Server</h2><div id="admKv"></div></div>
+        <div class="card"><h2 style="margin-bottom:8px">Schemes by category</h2><div id="admCats"></div></div>
+      </div>
+    </div>
+  </section>
+
   <!-- IMPACT -->
   <section class="panel" id="p-impact" role="tabpanel" aria-labelledby="t-impact" hidden>
     <div class="head"><div><h1>Impact</h1><p>Proof that it works: accuracy from real field tests, and how it earns.</p></div>
@@ -616,6 +673,7 @@ body{min-height:100vh}
   <button class="tab" role="tab" id="t-khata" aria-controls="p-khata" aria-selected="true" data-tab="khata"><svg class="ic"><use href="#i-book"/></svg><span>Khata</span></button>
   <button class="tab" role="tab" id="t-yojana" aria-controls="p-yojana" aria-selected="false" data-tab="yojana"><svg class="ic"><use href="#i-gov"/></svg><span>Schemes</span></button>
   <button class="tab" role="tab" id="t-impact" aria-controls="p-impact" aria-selected="false" data-tab="impact"><svg class="ic"><use href="#i-chart"/></svg><span>Impact</span></button>
+  <button class="tab" role="tab" id="t-admin" aria-controls="p-admin" aria-selected="false" data-tab="admin" hidden><svg class="ic"><use href="#i-shield"/></svg><span>Admin</span></button>
 </div>
 
 <!-- help sheet -->
@@ -653,6 +711,12 @@ body{min-height:100vh}
 
 <!-- cloud sheet -->
 <div class="back" id="back" hidden></div>
+<aside class="sheet" id="acctSheet" role="dialog" aria-modal="true" aria-labelledby="acTitle" hidden>
+  <div class="grab"></div>
+  <header><h2 id="acTitle">Account</h2><button class="ib" data-close type="button" aria-label="Close"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></header>
+  <div class="card"><div class="kv"><span>Name</span><span id="acName"></span></div><div class="kv"><span>Signed in as</span><span id="acRole"></span></div></div>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn gray" id="acOut" type="button" style="flex:1;justify-content:center">Sign out</button></div>
+</aside>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
   <div class="grab"></div>
   <header><h2 id="shTitle">Cloud &amp; sharing</h2><button class="ib" id="shClose" type="button" aria-label="Close"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></header>
@@ -980,6 +1044,7 @@ return { SCHEMES, CATS, match, normaliseProfile, DEFAULT_PROFILE, FLAG_KEYS };
  * The engine translates the page's text, placeholders and labels in place, so new text only needs a key here. */
 const BoloI18n = (function () {
 const hi = {
+ 'Welcome to Bolo':'बोलो में आपका स्वागत है','Welcome back, {0}':'वापसी पर स्वागत, {0}','Create your profile to begin.':'शुरू करने के लिए अपनी प्रोफ़ाइल बनाइए।','Enter your PIN to continue.':'आगे बढ़ने के लिए अपना PIN डालिए।','For people who manage Bolo.':'बोलो चलाने वालों के लिए।','Admin sign in':'एडमिन साइन इन','Vendor':'विक्रेता','Admin':'एडमिन','Your name':'आपका नाम','Mobile number (10 digits)':'मोबाइल नंबर (10 अंक)','Mobile number':'मोबाइल नंबर','4-digit PIN':'4 अंकों का PIN','Admin password':'एडमिन पासवर्ड','Create profile and start':'प्रोफ़ाइल बनाकर शुरू करें','Sign in':'साइन इन','Sign out':'साइन आउट','Not you? Create a new profile':'आप नहीं हैं? नई प्रोफ़ाइल बनाएँ','Continue as guest':'मेहमान की तरह जारी रखें','Your profile and PIN stay on this phone. Nothing is sent to a server.':'आपकी प्रोफ़ाइल और PIN इसी फ़ोन में रहते हैं। सर्वर पर कुछ नहीं भेजा जाता।','Admin access is checked by the server. Sessions last 8 hours.':'एडमिन की जाँच सर्वर करता है। सत्र 8 घंटे चलता है।','Enter the admin password.':'एडमिन पासवर्ड डालिए।','Checking…':'जाँच रहे हैं…','Could not reach the server.':'सर्वर से संपर्क नहीं हुआ।','Sign in failed.':'साइन इन नहीं हुआ।','PIN must be 4 digits.':'PIN 4 अंकों का होना चाहिए।','Wrong PIN. Try again.':'गलत PIN। फिर कोशिश करें।','Enter your name.':'अपना नाम डालिए।','Enter a 10-digit Indian mobile number.':'10 अंकों का भारतीय मोबाइल नंबर डालिए।','Wrong password.':'गलत पासवर्ड।','Admin login is not set up on this server yet.':'इस सर्वर पर एडमिन लॉगिन अभी चालू नहीं है।','Account':'खाता','Name':'नाम','Signed in as':'इस रूप में साइन इन','Guest':'मेहमान','Admin console':'एडमिन कंसोल','Refresh':'ताज़ा करें','Loading…':'लोड हो रहा है…','Updated just now.':'अभी अपडेट हुआ।','Server':'सर्वर','Schemes by category':'श्रेणी के अनुसार योजनाएँ','Cloud storage':'क्लाउड स्टोरेज','Stored records':'सहेजे रिकॉर्ड','Version':'संस्करण','Storage':'स्टोरेज','Server time':'सर्वर समय','Runtime':'रनटाइम','On':'चालू','Off':'बंद',
  'Skip':'छोड़ें','Get started':'शुरू करें','Voice language':'भाषा','Khata':'खाता','Schemes':'योजनाएँ','Impact':'प्रभाव','Cloud & sharing':'क्लाउड और शेयर',
  'Say what you sold and bought. Bolo writes it down, keeps the totals and shows you how your shop is doing.':'बताइए क्या बेचा और क्या खरीदा। बोलो लिख लेता है, जोड़ रखता है और दिखाता है कि आपकी दुकान कैसी चल रही है।',
  'Speak or type a sale':'बोलकर या लिखकर बिक्री बताइए','Say it like this':'ऐसे बोलिए','Entries':'प्रविष्टियाँ','Performance':'कारोबार','Where the money comes from':'कमाई कहाँ से आती है','Insights':'सुझाव',
@@ -1147,11 +1212,11 @@ function openApp(){
   const el=$('#intro');if(!el||el.classList.contains('out'))return;
   el.classList.add('out');document.body.classList.add('ready');
   try{sessionStorage.setItem('bolo.intro','1');}catch(e){}
-  setTimeout(()=>el.remove(),900);maybeTour();
+  setTimeout(()=>el.remove(),900);if(who())maybeTour();
 }
 (function(){
   let seen=false;try{seen=sessionStorage.getItem('bolo.intro')==='1';}catch(e){}
-  if(seen||reduce){$('#intro').remove();document.body.classList.add('ready');maybeTour();return;}
+  if(seen||reduce){$('#intro').remove();document.body.classList.add('ready');if(who())maybeTour();return;}
   $('#go').addEventListener('click',openApp);$('#skip').addEventListener('click',openApp);
   document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')openApp();});
   setTimeout(openApp,6500);
@@ -1617,6 +1682,92 @@ $('#apiParse').addEventListener('click',()=>{const text=$('#say').value.trim()||
 $('#apiSchemes').addEventListener('click',()=>run('POST /api/schemes  {"profile": <your profile>}','/api/schemes',{method:'POST',body:JSON.stringify({profile:S.prof})}));
 $('#apiHealth').addEventListener('click',()=>run('GET /api/health','/api/health'));
 
+
+/* ---------- sign in ---------- */
+function sget(s,k){try{return s.getItem(k);}catch(e){return null;}}
+function sset(s,k,v){try{v==null?s.removeItem(k):s.setItem(k,v);}catch(e){}}
+function who(){return sget(sessionStorage,'bolo.sess')==='admin'?'admin':sget(localStorage,'bolo.sess');}
+function localUser(){try{return JSON.parse(sget(localStorage,'bolo.user')||'null');}catch(e){return null;}}
+async function hashPin(pin,phone,salt){
+  const s=salt+':'+phone+':'+pin;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h;}
+}
+let LROLE='user',LNEW=true;
+function paintLogin(){
+  const u=localUser();if(!u)LNEW=true;
+  const admin=LROLE==='admin';
+  $('#lUser').style.display=admin?'none':'flex';$('#lAdmin').hidden=!admin;
+  const back=!admin&&u&&!LNEW;
+  $('#lName').hidden=!!back||admin;$('#lPhone').hidden=!!back||admin;
+  $('#lTitle').textContent=admin?'Admin sign in':back?'Welcome back, '+u.name:'Welcome to Bolo';
+  $('#lSub').textContent=admin?'For people who manage Bolo.':back?'Enter your PIN to continue.':'Create your profile to begin.';
+  $('#lGo').textContent=admin?'Sign in':back?'Sign in':'Create profile and start';
+  $('#lSwitch').hidden=!back;
+  $('#lGuest').hidden=admin;
+  $('#lFine').textContent=admin?'Admin access is checked by the server. Sessions last 8 hours.':'Your profile and PIN stay on this phone. Nothing is sent to a server.';
+  setStatus($('#lStatus'),'');
+}
+function showLogin(){const l=$('#login');l.hidden=false;LROLE='user';LNEW=!localUser();paintLogin();}
+async function finishLogin(role,name){
+  $('#login').hidden=true;
+  const b=$('#acctBtn');b.hidden=false;b.textContent=(name||'B').trim().charAt(0).toUpperCase()||'B';
+  $('#t-admin').hidden=role!=='admin';
+  $('#acName').textContent=name||'Guest';$('#acRole').textContent=role==='admin'?'Admin':role==='guest'?'Guest':'Vendor';
+  if(role==='admin'){showTab('admin');loadAdmin();}else if(!document.querySelector('.tab[aria-selected=true]:not([data-tab=admin])'))showTab('khata');
+  if(!$('#intro'))maybeTour();
+}
+function signOut(){
+  sset(localStorage,'bolo.sess',null);sset(sessionStorage,'bolo.sess',null);sset(sessionStorage,'bolo.atok',null);
+  closeSheet();$('#acctBtn').hidden=true;$('#t-admin').hidden=true;showTab('khata');
+  ['#lPin','#lPass','#lName','#lPhone'].forEach(s=>$(s).value='');showLogin();
+}
+document.querySelectorAll('#lRole button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#lRole button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));LROLE=b.dataset.r;paintLogin();
+}));
+$('#lSwitch').addEventListener('click',()=>{LNEW=true;paintLogin();});
+$('#lGuest').addEventListener('click',()=>{sset(localStorage,'bolo.sess','guest');finishLogin('guest','');});
+$('#acctBtn').addEventListener('click',()=>openSheet('acctSheet'));
+$('#acOut').addEventListener('click',signOut);
+$('#lForm').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#lStatus'),go=$('#lGo');go.disabled=true;
+  try{
+    if(LROLE==='admin'){
+      const pw=$('#lPass').value;if(!pw){setStatus(st,'Enter the admin password.',true);return;}
+      setStatus(st,'Checking…');
+      let r;try{r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})});}catch(x){setStatus(st,'Could not reach the server.',true);return;}
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){setStatus(st,j.error||'Sign in failed.',true);return;}
+      sset(sessionStorage,'bolo.sess','admin');sset(sessionStorage,'bolo.atok',j.token);$('#lPass').value='';finishLogin('admin','Admin');return;
+    }
+    const pin=$('#lPin').value.trim();const u=localUser();
+    if(!/^\d{4}$/.test(pin)){setStatus(st,'PIN must be 4 digits.',true);return;}
+    if(u&&!LNEW){
+      if(await hashPin(pin,u.phone,u.salt)!==u.hash){setStatus(st,'Wrong PIN. Try again.',true);return;}
+      sset(localStorage,'bolo.sess','user');$('#lPin').value='';finishLogin('user',u.name);return;
+    }
+    const name=$('#lName').value.trim(),phone=$('#lPhone').value.replace(/\D/g,'');
+    if(name.length<2){setStatus(st,'Enter your name.',true);return;}
+    if(!/^[6-9]\d{9}$/.test(phone)){setStatus(st,'Enter a 10-digit Indian mobile number.',true);return;}
+    const salt=Math.random().toString(36).slice(2,10);
+    sset(localStorage,'bolo.user',JSON.stringify({name,phone,salt,hash:await hashPin(pin,phone,salt)}));
+    sset(localStorage,'bolo.sess','user');$('#lPin').value='';finishLogin('user',name);
+  }finally{go.disabled=false;}
+});
+async function loadAdmin(){
+  const st=$('#admStatus');setStatus(st,'Loading…');
+  let r;try{r=await fetch('/api/admin',{headers:{authorization:'Bearer '+(sget(sessionStorage,'bolo.atok')||'')}});}catch(x){setStatus(st,'Could not reach the server.',true);return;}
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){signOut();return;}
+  if(!r.ok){setStatus(st,j.error||'Could not load.',true);return;}
+  setStatus(st,'Updated just now.');
+  $('#admTiles').innerHTML=`<div class="tile b"><div class="bd">${ic('gov')}</div><b>${j.schemes}</b><small>Schemes</small></div><div class="tile"><div class="bd">${ic('cloud')}</div><b>${j.storage==='durable'?'On':'Off'}</b><small>Cloud storage</small></div><div class="tile o"><div class="bd">${ic('code')}</div><b>${j.storedKeys==null?'–':j.storedKeys}</b><small>Stored records</small></div>`;
+  $('#admKv').innerHTML=[['Version',j.version],['Storage',j.storage==='durable'?'Upstash Redis':'None attached'],['Server time',new Date(j.time).toLocaleString('en-IN')],['Runtime',j.node]].map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span>${esc(String(v))}</span></div>`).join('');
+  const names=Object.fromEntries(CATL),mx=Math.max(...Object.values(j.categories));
+  $('#admCats').innerHTML=Object.entries(j.categories).map(([k,v],i)=>`<div class="hb"><span class="nm">${esc(names[k]||k)}</span><span class="tr"><i style="width:${Math.round(100*v/mx)}%;animation-delay:${i*60}ms"></i></span><span class="vl">${v}</span></div>`).join('');
+}
+$('#admRefresh').addEventListener('click',loadAdmin);
+
 /* ---------- shell ---------- */
 $('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
 $('#lang').value=S.lang;
@@ -1632,6 +1783,7 @@ addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(['khata','y
 
 renderForm();renderKhata();renderSchemes();renderImpact();paintServer();checkHealth();
 BoloI18n.set(S.lang);
+{const w=who();if(!w)showLogin();else{const u=localUser();$('#acctBtn').hidden=false;$('#acctBtn').textContent=((w==='admin'?'Admin':u&&u.name||'B').charAt(0)).toUpperCase();$('#t-admin').hidden=w!=='admin';$('#acName').textContent=w==='admin'?'Admin':(u&&u.name)||'Guest';$('#acRole').textContent=w==='admin'?'Admin':w==='guest'?'Guest':'Vendor';if(w==='admin'){showTab('admin');loadAdmin();}}}
 })();
 </script>
 </body>
