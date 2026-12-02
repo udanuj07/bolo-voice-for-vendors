@@ -2,149 +2,326 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bolo Voice Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bolo · Speak. It writes it down.</title>
+<meta name="description" content="Voice-first bookkeeping and government scheme finder for street vendors and small shopkeepers in India.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a84ff'/%3E%3Cstop offset='.5' stop-color='%23bf5af2'/%3E%3Cstop offset='1' stop-color='%23ff375f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='25' y='12' width='14' height='26' rx='7' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M16 30a16 16 0 0 0 32 0M32 46v8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one narrow column, icon-led controls, secondary detail folded away until asked for. */
 :root{
-  --paper:#f1f4ee; --card:#ffffff; --ink:#14251e; --muted:#5a6a61; --line:#d8dfd5;
-  --brand:#0d5c46; --brand-ink:#ffffff; --mark:#d99a00; --mark-ink:#1a1200; --good:#1f7a4d; --bad:#b3362b; --soft:#e6efe8;
-  --display:"Rozha One","Hind",Georgia,serif; --body:"Hind","Noto Sans Devanagari",system-ui,sans-serif;
+  --bg:#f5f5f7; --card:#ffffff; --card2:#f5f5f7; --ink:#1d1d1f; --muted:#6e6e73; --line:rgba(0,0,0,.09);
+  --accent:#0071e3; --accent-ink:#fff; --good:#248a3d; --goodbg:rgba(52,199,89,.16); --exp:#c93400; --expbg:rgba(255,159,10,.18); --bad:#d70015;
+  --glass:rgba(245,245,247,.72); --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.06);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Noto Sans Devanagari",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.8,.24,1);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#0f1613; --card:#17211c; --ink:#e8efe9; --muted:#9db0a5; --line:#2b3a32;
-    --brand:#4cc29a; --brand-ink:#06241a; --mark:#f0b429; --good:#54c58c; --bad:#f0766a; --soft:#1d2b24; color-scheme:dark;
-  }
+  :root{--bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --ink:#f5f5f7; --muted:#98989d; --line:rgba(255,255,255,.12);
+  --accent:#2997ff; --accent-ink:#fff; --good:#30d158; --goodbg:rgba(48,209,88,.16); --exp:#ff9f0a; --expbg:rgba(255,159,10,.16); --bad:#ff453a;
+  --glass:rgba(0,0,0,.6); --shadow:0 0 0 1px rgba(255,255,255,.04); color-scheme:dark}
 }
-:root[data-theme="dark"]{
-  --paper:#0f1613; --card:#17211c; --ink:#e8efe9; --muted:#9db0a5; --line:#2b3a32;
-  --brand:#4cc29a; --brand-ink:#06241a; --mark:#f0b429; --good:#54c58c; --bad:#f0766a; --soft:#1d2b24; color-scheme:dark;
-}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
-.wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px}
-h1,h2,h3{text-wrap:balance;margin:0}
-h2{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px}
-h3{font-size:1.02rem;font-weight:600}
-p{margin:0}
-.ic{width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.top{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
-.logo{display:flex;align-items:center;gap:12px}
-.mark{width:46px;height:46px;border-radius:14px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center}
-.mark .ic{width:26px;height:26px}
-.logo b{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1}
-.logo small{display:block;color:var(--muted);font-size:.85rem}
-.lang{display:flex;align-items:center;gap:6px;color:var(--muted)}
-select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
-select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:16px}
-.tab{font:inherit;font-weight:600;background:none;border:0;border-radius:10px;padding:9px 6px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
-.tab[aria-selected=true]{background:var(--card);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.47;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:700;letter-spacing:-.03em}
+h2{font-size:21px;font-weight:650;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+h3{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.ic{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;left:-9999px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:2px;border-radius:10px}
+
+/* ---------- opening ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px;overflow:hidden;transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s}
+#intro.out{opacity:0;transform:scale(1.08);filter:blur(12px);pointer-events:none}
+.aurora{position:absolute;inset:-20%;filter:blur(70px);opacity:.75;pointer-events:none}
+.aurora i{position:absolute;width:48vmax;height:48vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 14s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#0a84ff;left:-8%;top:-10%}
+.aurora i:nth-child(2){background:#bf5af2;right:-12%;top:8%;animation-duration:18s;animation-delay:-4s}
+.aurora i:nth-child(3){background:#ff375f;left:22%;bottom:-24%;animation-duration:16s;animation-delay:-8s;opacity:.8}
+@keyframes drift{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
+.orbwrap{position:relative;width:150px;height:150px;display:grid;place-items:center;animation:pop 1.1s var(--ease) both}
+.orbwrap .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#0a84ff,#bf5af2,#ff375f,#ff9f0a,#30d158,#0a84ff);animation:spin 7s linear infinite;filter:blur(2px)}
+.orbwrap .glow{position:absolute;inset:-18px;border-radius:50%;background:conic-gradient(from 90deg,#0a84ff,#bf5af2,#ff375f,#ff9f0a,#30d158,#0a84ff);filter:blur(34px);opacity:.55;animation:spin 7s linear infinite reverse}
+.orbwrap .core{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#2b2b3b,#050507 72%);display:grid;place-items:center}
+.orbwrap .core .ic{width:54px;height:54px;stroke-width:1.6}
+.orbwrap .rp{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);animation:ripple 3s var(--ease) infinite}
+.orbwrap .rp:nth-of-type(2){animation-delay:1s}.orbwrap .rp:nth-of-type(3){animation-delay:2s}
+@keyframes ripple{from{transform:scale(1);opacity:.7}to{transform:scale(2.4);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.word{padding:0 .08em .06em;font-size:clamp(64px,16vw,128px);font-weight:800;letter-spacing:-.05em;line-height:.95;background:linear-gradient(120deg,#fff 20%,#a8c8ff 50%,#f0b8ff 80%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1s .25s var(--ease) both}
+.tagline{height:1.6em;font-size:clamp(18px,3.4vw,24px);color:rgba(255,255,255,.78);position:relative;width:min(560px,90vw);animation:rise 1s .5s var(--ease) both}
+.tagline span{position:absolute;inset:0;opacity:0;animation:cycle 12.5s infinite}
+.tagline span:nth-child(2){animation-delay:2.5s}.tagline span:nth-child(3){animation-delay:5s}.tagline span:nth-child(4){animation-delay:7.5s}.tagline span:nth-child(5){animation-delay:10s}
+@keyframes cycle{0%{opacity:0;transform:translateY(10px)}4%,18%{opacity:1;transform:none}22%,100%{opacity:0;transform:translateY(-10px)}}
+.go{font:inherit;font-weight:600;font-size:17px;border:0;border-radius:999px;padding:14px 34px;background:#fff;color:#000;cursor:pointer;animation:rise 1s .8s var(--ease) both;transition:transform .25s var(--ease)}
+.go:hover{transform:scale(1.04)}.go:active{transform:scale(.97)}
+.skip{position:absolute;top:calc(18px + env(safe-area-inset-top));right:20px;background:none;border:0;color:rgba(255,255,255,.55);font:inherit;font-size:15px;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rise{opacity:0;transform:translateY(22px)}
+body.ready .rise{animation:rise .9s var(--ease) both;animation-delay:calc(var(--i,0)*90ms + 120ms)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rise{opacity:1;transform:none}}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:30;backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);background:var(--glass);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sc{border-color:var(--line)}
+.nav-in{max-width:880px;margin:0 auto;height:52px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:19px}
+.brand .mk{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0a84ff,#bf5af2 55%,#ff375f);display:grid;place-items:center;color:#fff}
+.brand .mk .ic{width:16px;height:16px;stroke-width:2.2}
+.brand small{font-weight:500;color:var(--muted)}
+.navr{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 10px;height:34px;color:var(--muted)}
+.pill select{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:0;max-width:128px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.pill select:focus-visible{outline:none}
+.cbtn{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.cbtn .dot{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#8e8e93;border:2px solid var(--bg)}
+.cbtn .dot.ok{background:#30d158}.cbtn .dot.warn{background:#ff9f0a}
+
+/* ---------- layout ---------- */
+.wrap{max-width:880px;margin:0 auto;padding:18px 20px 0}
 .panel[hidden]{display:none}
-.stack{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.hint{font-size:.88rem;color:var(--muted)}
+.panel.show{animation:rise .6s var(--ease) both}
+.head{padding:18px 0 22px}
+.head p{color:var(--muted);font-size:19px;margin-top:8px;max-width:34em}
+.stack{display:flex;flex-direction:column;gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.hint,.note{font-size:14px;color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mic{flex:0 0 auto;width:68px;height:68px;border-radius:50%;border:0;background:var(--mark);color:var(--mark-ink);cursor:pointer;display:grid;place-items:center}
-.mic .ic{width:30px;height:30px}
-.mic.on{animation:pulse 1.1s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,154,0,.6)}100%{box-shadow:0 0 0 18px rgba(217,154,0,0)}}
-@media (prefers-reduced-motion:reduce){.mic.on{animation:none;outline:4px solid var(--brand)}}
-.say{flex:1 1 0;min-height:68px;resize:none}
-.inrow{display:flex;gap:10px;align-items:center}
-.logo b{white-space:nowrap}
-.btn{font:inherit;font-weight:600;border-radius:12px;padding:10px 14px;border:1.5px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-.btn.ghost{background:transparent;color:var(--brand)}
-.btn.sq{width:68px;height:68px;padding:0;border-radius:16px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.chip{font:inherit;font-size:.88rem;background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:4px 11px;border-radius:99px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.status{margin-top:10px;min-height:1.4em;font-size:.93rem}
+.between{justify-content:space-between}
+input[type=text],input[type=number],select.f,textarea{font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:11px 13px;min-width:0;width:100%;transition:border-color .2s,background .2s}
+input:focus,textarea:focus,select.f:focus{outline:none;border-color:var(--accent);background:var(--card)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
+.btn{font:inherit;font-weight:600;font-size:15px;border-radius:999px;padding:10px 20px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .2s var(--ease),opacity .2s}
+.btn:hover{opacity:.92}.btn:active{transform:scale(.96)}
+.btn.soft{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+.btn.gray{background:var(--card2);color:var(--ink)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:var(--card2);color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .2s var(--ease),background .2s}
+.ib:active{transform:scale(.9)}
+.ib.ok.on{background:var(--good);color:#fff}.ib.bad.on{background:var(--bad);color:#fff}
+.ib.solid{background:var(--accent);color:#fff}
+
+/* hero numbers */
+.hero{background:linear-gradient(145deg,var(--card),var(--card));overflow:hidden;position:relative}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:clamp(52px,12vw,84px);font-weight:700;letter-spacing:-.045em;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.big.neg{color:var(--bad)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.pair>div{background:var(--card2);border-radius:16px;padding:12px 14px}
+.pair small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500}
+.pair b{display:block;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dt{width:8px;height:8px;border-radius:50%;display:inline-block}
+.msg{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:16px;color:var(--ink)}
+.msg p{flex:1}
+
+/* composer */
+.composer{display:flex;gap:12px;align-items:center}
+.mic{position:relative;flex:none;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;color:#fff;display:grid;place-items:center;background:conic-gradient(from 180deg,#0a84ff,#bf5af2,#ff375f,#ff9f0a,#0a84ff);box-shadow:0 8px 24px rgba(191,90,242,.35);transition:transform .25s var(--ease)}
+.mic::before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#34344a,#08080c 75%)}
+.mic .ic{position:relative;width:26px;height:26px;stroke-width:2}
+.mic:hover{transform:scale(1.06)}.mic:active{transform:scale(.94)}
+.mic.on{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(191,90,242,.55),0 8px 24px rgba(191,90,242,.4)}50%{box-shadow:0 0 0 16px rgba(191,90,242,0),0 8px 34px rgba(10,132,255,.6)}}
+.wave{display:none;align-items:center;gap:3px;height:22px}
+.mic.on~.wave{display:flex}
+.wave i{width:3px;border-radius:2px;background:var(--accent);height:6px;animation:bar 1s ease-in-out infinite}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(4n){animation-delay:.45s}
+@keyframes bar{50%{height:22px}}
+.say{flex:1;min-height:64px;resize:none;border-radius:18px;padding:12px 16px}
+.send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .2s var(--ease)}
+.send:active{transform:scale(.9)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font:inherit;font-size:14px;background:var(--card2);border:0;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff}
+.chip:hover{background:color-mix(in srgb,var(--accent) 14%,var(--card2))}
+.status{margin-top:12px;min-height:1.3em;font-size:14px;color:var(--muted)}
 .status.err{color:var(--bad)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.tile .bd{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
-.tile.sale .bd{background:var(--soft);color:var(--brand)}
-.tile.exp .bd{background:rgba(217,154,0,.2);color:var(--ink)}
-.tile.profit .bd{background:var(--good);color:#fff}
-.tile.profit.neg .bd{background:var(--bad)}
-.tile b{font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.1}
-.tile small{color:var(--muted);font-size:.8rem}
-.msg{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 10px 10px 14px}
-.msg p{flex:1;font-size:1rem}
-.ib{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
-.ib.ok.on{background:var(--good);border-color:var(--good);color:#fff}
-.ib.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
-.ib.solid{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.bars{width:100%;height:auto;display:block}
-.bars text{fill:var(--muted);font-size:11px;font-family:var(--body)}
-.bsale{fill:var(--brand)} .bexp{fill:var(--mark)}
-.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin:2px 0 4px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.best{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.best span{background:var(--soft);border-radius:99px;padding:3px 11px;font-size:.88rem;font-variant-numeric:tabular-nums}
-.erow{display:grid;grid-template-columns:38px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+
+/* chart */
+.bars{width:100%;height:auto;display:block;overflow:visible}
+.bars text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.bsale,.bexp{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s var(--ease) both;animation-delay:calc(var(--k)*55ms)}
+.bsale{fill:var(--accent)}.bexp{fill:#ff9f0a}
+@keyframes grow{from{transform:scaleY(0)}}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:6px 0 10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.best{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.best span{background:var(--card2);border-radius:999px;padding:4px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+
+/* lists */
+.list{border-radius:16px;background:var(--card2);overflow:hidden}
+.erow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
 .erow:last-child{border-bottom:0}
-.eb{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
-.eb.sale{background:var(--soft);color:var(--brand)}
-.eb.expense{background:rgba(217,154,0,.2);color:var(--ink)}
+.erow .acts{grid-column:2/-1;display:flex;gap:8px}
+.eb{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.eb.sale{background:var(--goodbg);color:var(--good)}.eb.expense{background:var(--expbg);color:var(--exp)}
 .et b{display:block;font-weight:600}
-.et small{color:var(--muted)}
-.et .smp{font-size:.72rem;border:1px dashed var(--muted);border-radius:99px;padding:0 7px;margin-left:6px;color:var(--muted)}
+.et small{color:var(--muted);font-size:14px}
+.smp{font-size:11px;font-weight:600;background:var(--line);border-radius:6px;padding:1px 7px;margin-left:8px;color:var(--muted);vertical-align:2px}
 .ea{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 .ea.expense{color:var(--muted)}
-.acts{display:flex;gap:6px}
-.dh{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:12px 0 2px}
-details{border-radius:12px}
-details>summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none;color:var(--brand)}
+.dh{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:16px 4px 6px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li>span{color:var(--ink)}.li b{font-weight:500;color:var(--muted)}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:999px;border:0;background:#78788033;cursor:pointer;transition:background .25s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]::after{transform:translateX(20px)}
+details>summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:10px;list-style:none}
 details>summary::-webkit-details-marker{display:none}
-details>summary .ic.chev{transition:transform .15s}
-details[open]>summary .ic.chev{transform:rotate(180deg)}
-details .inner{margin-top:12px}
-pre.stmt{margin:0;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;background:var(--soft);border-radius:10px;padding:12px;overflow-x:auto}
-.jobs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.job{font:inherit;font-size:.82rem;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;line-height:1.15}
-.job .ic{width:26px;height:26px}
-.job[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.field{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
-.togs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.tog{font:inherit;font-size:.88rem;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px 6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.tog .ic{width:1.1em;height:1.1em;opacity:.35}
-.tog[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand)}
-.tog[aria-pressed=true] .ic{opacity:1}
-.sch{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.sch .bd{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:var(--brand)}
-.sch.maybe .bd{background:rgba(217,154,0,.2);color:var(--ink)}
-.sch .bd .ic{width:24px;height:24px}
+details>summary .chev{margin-left:auto;color:var(--muted);transition:transform .25s var(--ease)}
+details[open]>summary .chev{transform:rotate(180deg)}
+details .inner{margin-top:16px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;background:var(--card2);border-radius:14px;padding:14px;overflow-x:auto;line-height:1.5}
+
+/* yojana */
+.jobs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.job{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--card2);color:var(--muted);border-radius:16px;padding:14px 4px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;line-height:1.15;transition:transform .25s var(--ease),background .25s,color .25s}
+.job .ic{width:28px;height:28px}
+.job:active{transform:scale(.95)}
+.job[aria-pressed=true]{background:var(--accent);color:#fff;transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.sch{display:grid;grid-template-columns:48px 1fr;gap:14px;background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);animation:rise .5s var(--ease) both}
+.sch .bd{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--goodbg);color:var(--good)}
+.sch.maybe .bd{background:var(--expbg);color:var(--exp)}
 .sch h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--good);color:#fff}
-.sch.maybe .tag{background:var(--mark);color:var(--mark-ink)}
-.sch p{margin-top:3px;font-size:.95rem}
-.sch details{margin-top:8px;font-size:.92rem}
-.sch dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0}
-.sch dt{color:var(--muted)} .sch dd{margin:0}
-.grp{display:flex;flex-direction:column;gap:10px}
-.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-ol.plan{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
-.note{font-size:.84rem;color:var(--muted)}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--goodbg);color:var(--good)}
+.sch.maybe .tag{background:var(--expbg);color:var(--exp)}
+.sch p{margin-top:4px;font-size:16px;color:var(--muted)}
+.sch details{margin-top:12px;font-size:15px}
+.sch details summary{color:var(--accent);font-size:15px}
+.sch dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 0}
+.sch dt{color:var(--muted)}.sch dd{margin:0}
+.grp{display:flex;flex-direction:column;gap:14px}
+
+/* impact */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--card2);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:clamp(22px,4.4vw,32px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile small{color:var(--muted);font-size:13px}
+.tile .bd{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px;background:var(--goodbg);color:var(--good)}
+.tile.o .bd{background:var(--expbg);color:var(--exp)}.tile.b .bd{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+ol.plan{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
+.tabs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 40px rgba(0,0,0,.18),0 0 0 1px var(--line)}
+.tab{font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-radius:999px;padding:10px 20px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .3s var(--ease),color .3s}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media (max-width:420px){.tab{padding:10px 14px;font-size:14px}}
+
+/* sheet */
+.back{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.back.show{opacity:1}
+.sheet{position:fixed;z-index:61;left:50%;bottom:0;width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,105%);transition:transform .5s var(--ease)}
+.sheet.show{transform:translate(-50%,0)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.codebox{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px}
+.codebox code{flex:1;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;word-break:break-all}
+.sheet .card{padding:16px;margin-top:14px;border-radius:18px;box-shadow:none}
+.sheet .list{background:var(--card)}
+.dotl{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#8e8e93}
+.dotl.ok{background:#30d158}.dotl.warn{background:#ff9f0a}.dotl.bad{background:#ff453a}
 @media (max-width:520px){
-  .mic,.btn.sq{width:56px;height:56px}
-  .mic .ic{width:26px;height:26px}
-  .say{min-height:56px}
-  .logo small{display:none}
-  .lang select{max-width:150px}
-  .tiles{grid-template-columns:1fr 1fr 1fr;gap:8px}
-  .tile{padding:10px}
-  .tile b{font-size:1.15rem}
-  .jobs{grid-template-columns:repeat(4,1fr)}
-  .tab .lbl{font-size:.9rem}
-  .erow{grid-template-columns:38px 1fr auto}
-  .erow .acts{grid-column:2/-1}
+  .composer{flex-wrap:wrap}.say{flex-basis:100%;order:3}.composer .send{margin-left:auto}
+  .mini{grid-template-columns:1fr 1fr}.mini .field:first-child{grid-column:1/-1}
+  .tiles{gap:8px}.tile{padding:12px}
+  .brand small{display:none}.pill select{max-width:96px}
+}
+
+/* ---------- wide layout, v2.1 ---------- */
+body{min-height:100vh}
+.wrap{max-width:1240px;padding:18px 28px 0}
+.nav-in{max-width:1240px;padding:0 28px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.dash{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (min-width:1000px){
+  .dash{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
+  .sticky{position:sticky;top:72px}
+}
+@media (min-width:900px){
+  .tabs{top:7px;bottom:auto;padding:4px}
+  .tab{padding:8px 18px}
+  body{padding-bottom:20px}
+}
+.seg{display:inline-flex;background:var(--card2);border-radius:999px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--muted);padding:6px 13px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.search{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px;color:var(--muted)}
+.search input{background:none!important;border:0!important;padding:11px 0}
+.search:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--card2);border-radius:14px;padding:11px 12px;min-width:0}
+.kpi small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.kpi b{display:block;font-size:19px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi span{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}.wrap{padding:14px 16px 0}.nav-in{padding:0 16px}}
+.ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.area{animation:fadein 1.2s .3s both}
+@keyframes fadein{from{opacity:0}}
+.dotp{animation:fadein .6s .9s both}
+.hb{display:grid;grid-template-columns:88px 1fr auto;gap:12px;align-items:center;font-size:14px;margin:12px 0}
+.hb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.hb .tr{height:10px;border-radius:6px;background:var(--card2);overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#0a84ff,#bf5af2);transform-origin:left;animation:growx .9s var(--ease) both}
+.hb .vl{font-variant-numeric:tabular-nums;color:var(--muted)}
+@keyframes growx{from{transform:scaleX(0)}}
+.split{display:flex;height:16px;border-radius:9px;overflow:hidden;gap:3px}
+.split i{display:block;height:100%;border-radius:4px;transform-origin:left;animation:growx .9s var(--ease) both}
+.splitlg{display:flex;gap:18px;margin-top:10px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.splitlg b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ins{display:flex;flex-direction:column;gap:12px}
+.ins p{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;font-size:16px}
+.ins .ib2{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.ins .ib2.g{background:var(--goodbg);color:var(--good)}.ins .ib2.o{background:var(--expbg);color:var(--exp)}.ins .ib2.r{background:rgba(255,69,58,.15);color:var(--bad)}
+.cheatrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer;transition:background .2s}
+.cheatrow:last-child{border-bottom:0}
+.cheatrow:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.cheatrow .k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:3px 8px;min-width:64px;text-align:center;background:var(--goodbg);color:var(--good)}
+.cheatrow .k.e{background:var(--expbg);color:var(--exp)}.cheatrow .k.m{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.cheatrow .t{font-size:15px}.cheatrow .go2{color:var(--muted)}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.counts span{font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--card2);color:var(--muted)}
+.counts .y{background:var(--goodbg);color:var(--good)}.counts .c{background:var(--expbg);color:var(--exp)}
+.sch.no{opacity:.62}.sch.no .bd{background:var(--card2);color:var(--muted)}.sch.no .tag{background:var(--card2);color:var(--muted)}
+.impgrid{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
+@media (max-width:640px){.impgrid{grid-template-columns:1fr;justify-items:center}.impgrid .tiles{width:100%}}
+.ringwrap{position:relative;width:150px;height:150px}
+.ringwrap svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ringwrap .tx{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ringwrap b{font-size:32px;letter-spacing:-.04em}.ringwrap small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.ringwrap circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ringwrap .bgc{stroke:var(--card2)}.ringwrap .fgc{stroke:url(#rg);transition:stroke-dashoffset 1.2s var(--ease)}
+.foot{max-width:1240px;margin:44px auto 0;padding:24px 28px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.foot b{color:var(--ink)}
+.fl{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.fl button{font:inherit;font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;padding:0}
+.steps{display:flex;flex-direction:column;gap:18px;margin-bottom:6px}
+.stp{display:grid;grid-template-columns:36px 1fr;gap:14px}
+.stp>b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;background:linear-gradient(135deg,#0a84ff,#bf5af2 60%,#ff375f)}
+.stp p{color:var(--muted);font-size:15px;margin-top:2px}
+.tips{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:15px}
+.tspot{position:fixed;z-index:90;border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);pointer-events:none;transition:all .5s var(--ease);outline:2px solid rgba(255,255,255,.55)}
+.tcard{position:fixed;z-index:91;width:min(340px,calc(100vw - 32px));background:var(--card);border-radius:22px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.4);transition:top .5s var(--ease),left .5s var(--ease)}
+.tcard .n{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.tcard h3{margin:6px 0 4px;font-size:20px}.tcard p{color:var(--muted);font-size:15px}
+.cbtn.help{font-weight:700;font-size:15px}
+@media (max-width:999px){
+  .dash{display:flex;flex-direction:column}
+  .dash>.col{display:contents}
+  .dash>.col>*{order:10}
+  #composeCard{order:1!important}#heroCard{order:2!important}#chartCard{order:3!important}
 }
 </style>
 </head>
@@ -165,6 +342,7 @@ ol.plan{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10L21 7H7"/></symbol>
     <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5M4 9a3 3 0 0 0 5.3 2 3 3 0 0 0 5.4 0A3 3 0 0 0 20 9M5 12v8h14v-8"/></symbol>
@@ -180,136 +358,242 @@ ol.plan{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
     <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h3"/></symbol>
     <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9 9v9M15 9v9M19 9v9M3 20h18"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></symbol>
   </defs>
 </svg>
 
-<div class="wrap">
-  <header class="top">
-    <div class="logo">
-      <div class="mark"><svg class="ic"><use href="#i-mic"/></svg></div>
-      <div><b>Bolo <span lang="hi">बोलो</span></b><small>Speak. It writes it down.</small></div>
-    </div>
-    <label class="lang" for="lang"><svg class="ic"><use href="#i-globe"/></svg><span class="sr" style="position:absolute;left:-9999px">Voice language</span>
-      <select id="lang"></select></label>
-  </header>
-
-  <div class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab" role="tab" id="t-khata" aria-controls="p-khata" aria-selected="true" data-tab="khata"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">Khata</span></button>
-    <button class="tab" role="tab" id="t-yojana" aria-controls="p-yojana" aria-selected="false" data-tab="yojana"><svg class="ic"><use href="#i-gov"/></svg><span class="lbl">Yojana</span></button>
-    <button class="tab" role="tab" id="t-impact" aria-controls="p-impact" aria-selected="false" data-tab="impact"><svg class="ic"><use href="#i-chart"/></svg><span class="lbl">Impact</span></button>
+<!-- ============ opening ============ -->
+<section id="intro" aria-label="Welcome to Bolo">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button class="skip" id="skip" type="button">Skip</button>
+  <div class="orbwrap" aria-hidden="true"><div class="glow"></div><span class="rp"></span><span class="rp"></span><span class="rp"></span><div class="ring"></div><div class="core"><svg class="ic"><use href="#i-mic"/></svg></div></div>
+  <div class="word">Bolo</div>
+  <div class="tagline" aria-live="off">
+    <span lang="en">Speak. It writes it down.</span>
+    <span lang="hi">बोलिए। हिसाब लिख जाएगा।</span>
+    <span lang="ta">பேசுங்கள். கணக்கு எழுதும்.</span>
+    <span lang="gu">બોલો. હિસાબ લખાશે.</span>
+    <span lang="bn">বলুন। হিসাব লেখা হবে।</span>
   </div>
+  <button class="go" id="go" type="button">Get started</button>
+</section>
 
+<!-- ============ app ============ -->
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <div class="brand"><span class="mk"><svg class="ic"><use href="#i-mic"/></svg></span>Bolo <small lang="hi">बोलो</small></div>
+    <div class="navr">
+      <label class="pill" for="lang" data-notr><svg class="ic" style="width:16px;height:16px"><use href="#i-globe"/></svg><span class="sr">Voice language</span><select id="lang"></select></label>
+      <button class="cbtn help" id="helpBtn" type="button" aria-label="How to use Bolo">?</button>
+      <button class="cbtn" id="cloudBtn" type="button" aria-label="Cloud backup and sharing"><svg class="ic" style="width:18px;height:18px"><use href="#i-cloud"/></svg><i class="dot" id="srvDot"></i></button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
   <!-- KHATA -->
-  <section class="panel stack" id="p-khata" role="tabpanel" aria-labelledby="t-khata">
-    <div class="card">
-      <div class="inrow">
-        <button class="mic" id="khMic" aria-label="Speak your sales and purchases" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
-        <textarea class="say" id="say" rows="2" placeholder="5 kilo aloo becha 200 mein, 120 ka maal laya" aria-label="What you sold or bought"></textarea>
-        <button class="btn sq" id="khAdd" type="button" aria-label="Add to khata"><svg class="ic" style="width:28px;height:28px"><use href="#i-plus"/></svg></button>
-      </div>
-      <div class="chips" id="examples" aria-label="Examples"></div>
-      <div class="status" id="khStatus" role="status" aria-live="polite"></div>
+  <section class="panel show" id="p-khata" role="tabpanel" aria-labelledby="t-khata">
+    <div class="head rise" style="--i:0">
+      <div><h1>Khata</h1><p>Say what you sold and bought. Bolo writes it down, keeps the totals and shows you how your shop is doing.</p></div>
+      <button class="btn soft" data-help type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>How it works</button>
     </div>
-
-    <div class="tiles" id="tiles"></div>
-
-    <div class="msg">
-      <p id="tonight"></p>
-      <button class="ib solid" id="speakSummary" type="button" aria-label="Read the summary aloud"><svg class="ic"><use href="#i-speaker"/></svg></button>
-    </div>
-
-    <div class="card">
-      <h2><svg class="ic"><use href="#i-chart"/></svg>Last 7 days</h2>
-      <div class="legend"><span><i style="background:var(--brand)"></i>Sales</span><span><i style="background:var(--mark)"></i>Expenses</span></div>
-      <div id="chart"></div>
-      <div class="best" id="topItems"></div>
-    </div>
-
-    <div class="card">
-      <h2><svg class="ic"><use href="#i-list"/></svg>Entries</h2>
-      <div id="entries"></div>
-      <div class="row" style="margin-top:10px;justify-content:space-between">
-        <button class="btn ghost" id="moreDays" type="button"><svg class="ic chev"><use href="#i-chev"/></svg><span>Earlier days</span></button>
-        <button class="btn ghost" id="clearSamples" type="button"><svg class="ic"><use href="#i-trash"/></svg>Remove samples</button>
-      </div>
-      <p class="hint" style="margin-top:10px"><svg class="ic" style="width:1em;height:1em;vertical-align:-.15em"><use href="#i-check"/></svg> means Bolo understood your entry, <svg class="ic" style="width:1em;height:1em;vertical-align:-.15em"><use href="#i-x"/></svg> means it got it wrong. Your accuracy score comes from these.</p>
-    </div>
-
-    <div class="card">
-      <details>
-        <summary><svg class="ic"><use href="#i-id"/></svg>Income statement for a lender<svg class="ic chev" style="margin-left:auto"><use href="#i-chev"/></svg></summary>
-        <div class="inner">
-          <pre class="stmt" id="stmt"></pre>
-          <div class="row" style="margin-top:10px">
-            <button class="btn ghost" id="copyStmt" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy statement</span></button>
-            <button class="btn ghost" id="copyCsv" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy CSV</span></button>
+    <div class="dash">
+      <div class="col">
+        <div class="card rise" style="--i:1" id="composeCard">
+          <div class="composer">
+            <button class="mic" id="khMic" aria-label="Speak your sales and purchases" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
+            <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <textarea class="say" id="say" rows="2" placeholder="5 kilo aloo becha 200 mein, 120 ka maal laya" aria-label="What you sold or bought"></textarea>
+            <button class="send" id="khAdd" type="button" aria-label="Add to khata"><svg class="ic"><use href="#i-send"/></svg></button>
           </div>
+          <div class="status" id="khStatus" role="status" aria-live="polite">Tap the mic and speak, or type and press Enter.</div>
         </div>
-      </details>
+
+        <div class="card rise" style="--i:2" id="cheat">
+          <h2><svg class="ic"><use href="#i-bulb"/></svg>Say it like this</h2>
+          <p class="hint" style="margin:6px 0 12px">Tap any line to try it. Bolo understands Hindi, English and mixed Hinglish.</p>
+          <div class="list" id="cheatList"></div>
+        </div>
+
+        <div class="card rise" style="--i:3">
+          <div class="row between" style="margin-bottom:12px">
+            <h2><svg class="ic"><use href="#i-list"/></svg>Entries</h2>
+            <div class="seg" id="entFilter" role="group" aria-label="Filter entries"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="sale" aria-pressed="false">Sales</button><button type="button" data-f="expense" aria-pressed="false">Spent</button></div>
+          </div>
+          <label class="search"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg><input type="text" id="entSearch" placeholder="Search items, e.g. aloo" aria-label="Search entries" autocomplete="off"></label>
+          <div id="entries" style="margin-top:12px"></div>
+          <div class="row between" style="margin-top:14px">
+            <button class="btn soft" id="moreDays" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg><span>Earlier days</span></button>
+            <button class="btn gray" id="clearSamples" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-trash"/></svg>Remove samples</button>
+          </div>
+          <p class="hint" style="margin-top:14px">Tap ✓ when Bolo understood an entry and ✗ when it got it wrong. Your accuracy score comes from these.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card hero rise" style="--i:2" id="heroCard">
+          <div class="eyebrow" id="todayLbl">Today</div>
+          <div class="big" id="bigNum">₹0</div>
+          <div class="eyebrow" id="bigLbl" style="text-transform:none;letter-spacing:0;font-size:15px;font-weight:500">Profit</div>
+          <div class="pair">
+            <div><small><i class="dt" style="background:var(--accent)"></i>Sold</small><b id="soldNum">₹0</b></div>
+            <div><small><i class="dt" style="background:#ff9f0a"></i>Spent</small><b id="spentNum">₹0</b></div>
+          </div>
+          <div class="msg"><p id="tonight"></p><button class="ib solid" id="speakSummary" type="button" aria-label="Read the summary aloud"><svg class="ic" style="width:18px;height:18px"><use href="#i-speaker"/></svg></button></div>
+        </div>
+
+        <div class="card rise" style="--i:3" id="chartCard">
+          <div class="row between" style="margin-bottom:6px">
+            <h2><svg class="ic"><use href="#i-chart"/></svg>Performance</h2>
+            <div class="row" style="gap:8px">
+              <div class="seg" id="chartView" role="group" aria-label="Chart type"><button type="button" data-v="bars" aria-pressed="true">Bars</button><button type="button" data-v="trend" aria-pressed="false">Trend</button></div>
+              <div class="seg" id="chartRange" role="group" aria-label="Time range"><button type="button" data-r="7" aria-pressed="true">7d</button><button type="button" data-r="14" aria-pressed="false">14d</button><button type="button" data-r="30" aria-pressed="false">30d</button></div>
+            </div>
+          </div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Sales</span><span><i style="background:#ff9f0a"></i>Expenses</span></div>
+          <div id="chart"></div>
+          <div class="kpis" id="kpis"></div>
+        </div>
+
+        <div class="card rise" style="--i:4">
+          <h2><svg class="ic"><use href="#i-star"/></svg>Where the money comes from</h2>
+          <div id="breakdown" style="margin-top:10px"></div>
+          <div class="eyebrow" style="margin:18px 0 8px">Of every ₹100 you sell</div>
+          <div id="split"></div>
+        </div>
+
+        <div class="card rise" style="--i:5">
+          <h2><svg class="ic"><use href="#i-bulb"/></svg>Insights</h2>
+          <div class="ins" id="insights" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card rise" style="--i:6">
+          <details>
+            <summary><svg class="ic"><use href="#i-id"/></svg>Income statement for a lender<svg class="ic chev"><use href="#i-chev"/></svg></summary>
+            <div class="inner">
+              <pre id="stmt"></pre>
+              <div class="row" style="margin-top:14px">
+                <button class="btn soft" id="copyStmt" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-copy"/></svg><span>Copy statement</span></button>
+                <button class="btn soft" id="copyCsv" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-copy"/></svg><span>Copy CSV</span></button>
+                <button class="btn" id="shareLink" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-link"/></svg><span>Share link</span></button>
+              </div>
+              <div class="status" id="shareStatus" role="status" aria-live="polite"></div>
+            </div>
+          </details>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- YOJANA -->
-  <section class="panel stack" id="p-yojana" role="tabpanel" aria-labelledby="t-yojana" hidden>
-    <div class="card">
-      <div class="inrow">
-        <button class="mic" id="yjMic" aria-label="Speak about yourself" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
-        <textarea class="say" id="about" rows="2" placeholder="main kisan hoon, umar 45 saal, gaon mein, meri zameen hai" aria-label="About yourself"></textarea>
-        <button class="btn sq" id="yjFill" type="button" aria-label="Fill the form from what I said"><svg class="ic" style="width:28px;height:28px"><use href="#i-check"/></svg></button>
-      </div>
-      <div class="chips" id="aboutExamples" aria-label="Examples"></div>
-      <div class="status" id="yjStatus" role="status" aria-live="polite"></div>
-    </div>
+  <section class="panel" id="p-yojana" role="tabpanel" aria-labelledby="t-yojana" hidden>
+    <div class="head"><div><h1>Schemes</h1><p>Tell Bolo about yourself in your own words. It finds government schemes you may qualify for, with documents and where to apply.</p></div>
+      <button class="btn soft" data-help type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>How it works</button></div>
+    <div class="dash">
+      <div class="col">
+        <div class="card">
+          <div class="composer">
+            <button class="mic" id="yjMic" aria-label="Speak about yourself" type="button"><svg class="ic"><use href="#i-mic"/></svg></button>
+            <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <textarea class="say" id="about" rows="2" placeholder="main kisan hoon, umar 45 saal, gaon mein, meri zameen hai" aria-label="About yourself"></textarea>
+            <button class="send" id="yjFill" type="button" aria-label="Fill the form from what I said"><svg class="ic"><use href="#i-check"/></svg></button>
+          </div>
+          <div class="chips" id="aboutExamples" aria-label="Examples"></div>
+          <div class="status" id="yjStatus" role="status" aria-live="polite"></div>
+        </div>
 
-    <div class="card">
-      <div class="jobs" id="jobs" role="group" aria-label="What do you do?"></div>
-      <div class="mini">
-        <div class="field"><label for="fAge">Age</label><input type="number" id="fAge" min="0" max="110" inputmode="numeric"></div>
-        <div class="field"><label for="fGender">Gender</label>
-          <select id="fGender"><option value="any">Any</option><option value="female">Woman</option><option value="male">Man</option></select></div>
-        <div class="field"><label for="fArea">Lives in</label>
-          <select id="fArea"><option value="rural">Village</option><option value="urban">Town / city</option></select></div>
+        <div class="card">
+          <h2 style="margin-bottom:14px">About you</h2>
+          <div class="jobs" id="jobs" role="group" aria-label="What do you do?"></div>
+          <div class="mini">
+            <div class="field"><label for="fAge">Age</label><input type="number" id="fAge" min="0" max="110" inputmode="numeric"></div>
+            <div class="field"><label for="fGender">Gender</label>
+              <select class="f" id="fGender"><option value="any">Any</option><option value="female">Woman</option><option value="male">Man</option></select></div>
+            <div class="field"><label for="fArea">Lives in</label>
+              <select class="f" id="fArea"><option value="rural">Village</option><option value="urban">Town / city</option></select></div>
+          </div>
+          <div class="list" id="togs" role="group" aria-label="About your household"></div>
+        </div>
       </div>
-      <div class="togs" id="togs" role="group" aria-label="About your household"></div>
-    </div>
 
-    <div class="row" style="justify-content:space-between">
-      <h2 id="resHead">Schemes for you</h2>
-      <button class="ib solid" id="speakSchemes" type="button" aria-label="Read scheme names aloud"><svg class="ic"><use href="#i-speaker"/></svg></button>
+      <div class="col sticky">
+        <div class="card" style="padding-bottom:18px">
+          <div class="row between">
+            <h2 id="resHead">Schemes for you</h2>
+            <div class="row" style="gap:8px">
+              <div class="seg" id="schemeMode" role="group" aria-label="Which schemes"><button type="button" data-m="me" aria-pressed="true">For me</button><button type="button" data-m="all" aria-pressed="false">All</button></div>
+              <button class="ib solid" id="speakSchemes" type="button" aria-label="Read scheme names aloud"><svg class="ic" style="width:18px;height:18px"><use href="#i-speaker"/></svg></button>
+            </div>
+          </div>
+          <div class="counts" id="schemeCounts"></div>
+          <div class="chips" id="catChips" style="margin-top:12px" aria-label="Categories"></div>
+          <label class="search" style="margin-top:12px"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg><input type="text" id="schemeQ" placeholder="Search schemes, e.g. loan, pension, health" aria-label="Search schemes" autocomplete="off"></label>
+        </div>
+        <div class="grp" id="results"></div>
+        <button class="btn soft" id="moreSchemes" type="button" hidden><svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg><span></span></button>
+        <p class="note">Central schemes are listed. Your state may add its own; ask the block or municipal office.</p>
+        <p class="note">Indicative only. Rules and amounts change. Confirm at your nearest Common Service Centre (CSC), bank or the official portal before applying.</p>
+      </div>
     </div>
-    <div class="grp" id="results"></div>
-    <button class="btn ghost" id="moreSchemes" type="button" hidden><svg class="ic chev"><use href="#i-chev"/></svg><span></span></button>
-    <p class="note">Indicative only. Rules and amounts change. Confirm at your nearest Common Service Centre (CSC), bank or the official portal before applying.</p>
   </section>
 
   <!-- IMPACT -->
-  <section class="panel stack" id="p-impact" role="tabpanel" aria-labelledby="t-impact" hidden>
-    <div class="card">
-      <h2><svg class="ic"><use href="#i-check"/></svg>Field-test results</h2>
-      <div class="tiles" id="impTiles" style="margin-top:12px"></div>
-      <div class="row" style="margin-top:12px">
-        <div class="field" style="width:150px"><label for="pilot">Vendors in pilot</label><input type="number" id="pilot" min="0" max="10000" inputmode="numeric"></div>
-        <p class="hint" id="pilotNote" style="flex:1 1 200px"></p>
-      </div>
-    </div>
+  <section class="panel" id="p-impact" role="tabpanel" aria-labelledby="t-impact" hidden>
+    <div class="head"><div><h1>Impact</h1><p>Proof that it works: accuracy from real field tests, and how it earns.</p></div>
+      <button class="btn soft" data-help type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>How it works</button></div>
+    <div class="dash">
+      <div class="col">
+        <div class="card">
+          <h2>Field-test results</h2>
+          <div class="impgrid" style="margin-top:16px">
+            <div id="accRing" class="ringwrap"></div>
+            <div class="tiles" id="impTiles" style="grid-template-columns:repeat(3,1fr)"></div>
+          </div>
+          <div class="row" style="margin-top:16px;align-items:flex-end">
+            <div class="field" style="width:150px"><label for="pilot">Vendors in pilot</label><input type="number" id="pilot" min="0" max="10000" inputmode="numeric"></div>
+            <p class="hint" id="pilotNote" style="flex:1 1 200px"></p>
+          </div>
+        </div>
 
-    <div class="card">
-      <h2><svg class="ic"><use href="#i-rupee"/></svg>How it earns</h2>
-      <div class="calc">
-        <div class="field"><label for="sVend">Paying vendors</label><input type="number" id="sVend" min="0" max="100000" inputmode="numeric"></div>
-        <div class="field"><label for="sPrice">₹ per vendor per month</label><input type="number" id="sPrice" min="0" max="1000" inputmode="numeric"></div>
-        <div class="field"><label for="sLoan">% taking a loan monthly</label><input type="number" id="sLoan" min="0" max="100" inputmode="numeric"></div>
-        <div class="field"><label for="sComm">₹ partner fee per loan</label><input type="number" id="sComm" min="0" max="10000" inputmode="numeric"></div>
+        <div class="card">
+          <h2>How it earns</h2>
+          <div class="calc">
+            <div class="field"><label for="sVend">Paying vendors</label><input type="number" id="sVend" min="0" max="100000" inputmode="numeric"></div>
+            <div class="field"><label for="sPrice">₹ per vendor per month</label><input type="number" id="sPrice" min="0" max="1000" inputmode="numeric"></div>
+            <div class="field"><label for="sLoan">% taking a loan monthly</label><input type="number" id="sLoan" min="0" max="100" inputmode="numeric"></div>
+            <div class="field"><label for="sComm">₹ partner fee per loan</label><input type="number" id="sComm" min="0" max="10000" inputmode="numeric"></div>
+          </div>
+          <div class="tiles" id="revTiles"></div>
+          <p class="note" style="margin-top:14px">Starting values are placeholders. Replace them with what your pilot shows. A third stream: NGOs and banks pay to run Bolo under their own name.</p>
+        </div>
       </div>
-      <div class="tiles" style="margin-top:12px" id="revTiles"></div>
-      <p class="note" style="margin-top:10px">Starting values are placeholders. Replace them with what your pilot shows. A third stream: NGOs and banks pay to run Bolo under their own name.</p>
-    </div>
 
-    <div class="card">
-      <details>
-        <summary><svg class="ic"><use href="#i-list"/></svg>Six-week plan<svg class="ic chev" style="margin-left:auto"><use href="#i-chev"/></svg></summary>
-        <div class="inner">
-          <ol class="plan">
+      <div class="col">
+        <div class="card">
+          <details id="devBox" open>
+            <summary><svg class="ic"><use href="#i-code"/></svg>Developer API<svg class="ic chev"><use href="#i-chev"/></svg></summary>
+            <div class="inner">
+              <p class="hint" style="margin-bottom:12px">The same parser and scheme rules run on the server, so a WhatsApp bot or a partner app can use them. Try it live.</p>
+              <div class="row" style="margin-bottom:10px">
+                <button class="btn soft" id="apiParse" type="button">POST /api/parse</button>
+                <button class="btn soft" id="apiSchemes" type="button">POST /api/schemes</button>
+                <button class="btn gray" id="apiHealth" type="button">GET /api/health</button>
+              </div>
+              <pre id="apiOut">Choose a request above.</pre>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Six-week plan</h2>
+          <ol class="plan" style="margin-top:14px">
             <li>Week 1: sit with 10 vendors in one market and record how they actually say their sales.</li>
             <li>Week 2: connect speech-to-text for your language and tune the parser on those sentences.</li>
             <li>Week 3: move the ledger to WhatsApp or Telegram so nothing needs installing.</li>
@@ -318,10 +602,80 @@ ol.plan{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
             <li>Week 6: present accuracy, retention and income statements, with one vendor's story on video.</li>
           </ol>
         </div>
-      </details>
+      </div>
     </div>
   </section>
+</main>
+
+<footer class="foot">
+  <div><b>Bolo बोलो</b> · Speak. It writes it down.<br>Built for street vendors and small shopkeepers across India.</div>
+  <div class="fl"><button type="button" data-help>How it works</button><button type="button" id="replayTour">Replay tour</button><button type="button" id="replayIntro">Replay welcome</button></div>
+</footer>
+
+<div class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" id="t-khata" aria-controls="p-khata" aria-selected="true" data-tab="khata"><svg class="ic"><use href="#i-book"/></svg><span>Khata</span></button>
+  <button class="tab" role="tab" id="t-yojana" aria-controls="p-yojana" aria-selected="false" data-tab="yojana"><svg class="ic"><use href="#i-gov"/></svg><span>Schemes</span></button>
+  <button class="tab" role="tab" id="t-impact" aria-controls="p-impact" aria-selected="false" data-tab="impact"><svg class="ic"><use href="#i-chart"/></svg><span>Impact</span></button>
 </div>
+
+<!-- help sheet -->
+<aside class="sheet" id="help" role="dialog" aria-modal="true" aria-labelledby="hlTitle" hidden>
+  <div class="grab"></div>
+  <header><h2 id="hlTitle">How to use Bolo</h2><button class="ib" data-close type="button" aria-label="Close"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></header>
+  <div class="steps">
+    <div class="stp"><b>1</b><div><h3>Speak or type a sale</h3><p>Tap the mic and say, "5 kilo aloo becha 200 mein". Choose your language from the menu at the top right. You can also type and press Enter.</p></div></div>
+    <div class="stp"><b>2</b><div><h3>Bolo writes it down</h3><p>It picks out the item, quantity, amount, and whether it was a sale or a purchase. Say several things at once. If it got one wrong, tap ✗ so the accuracy score stays honest.</p></div></div>
+    <div class="stp"><b>3</b><div><h3>Watch your profit</h3><p>Today's sales, spending and profit update instantly. Switch the chart between bars and trend, and between 7, 14 and 30 days. Tap the speaker to hear the summary aloud.</p></div></div>
+    <div class="stp"><b>4</b><div><h3>Find schemes you qualify for</h3><p>Open Schemes and describe yourself in a sentence, or tap the options. You get a list of likely matches with the documents you need and where to apply.</p></div></div>
+    <div class="stp"><b>5</b><div><h3>Show a lender your income</h3><p>Open "Income statement for a lender" to copy it, or turn on cloud backup to share a read-only link and restore your khata on another phone.</p></div></div>
+  </div>
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Good to know</div>
+    <ul class="tips">
+      <li>Voice works in Chrome, Edge and Safari. If the microphone is blocked, allow it in the browser's site settings. Typing always works.</li>
+      <li>Your data stays on this device unless you turn on cloud backup.</li>
+      <li>The first screen shows sample data so you can explore. Tap "Remove samples" when you start for real.</li>
+      <li>Scheme details are a guide. Confirm at a Common Service Centre or your bank before applying.</li>
+    </ul>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" id="tryEx" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>Try an example</button>
+    <button class="btn gray" id="replayTour2" type="button">Replay the tour</button>
+  </div>
+</aside>
+
+<!-- guided tour -->
+<div class="tspot" id="tspot" hidden></div>
+<div class="tcard" id="tcard" role="dialog" aria-live="polite" aria-label="Guided tour" hidden>
+  <div class="n" id="tN"></div><h3 id="tT"></h3><p id="tD"></p>
+  <div class="row between" style="margin-top:14px"><button class="btn gray" id="tSkip" type="button">Skip</button><div class="row" style="gap:8px"><button class="btn gray" id="tBack" type="button">Back</button><button class="btn" id="tNext" type="button">Next</button></div></div>
+</div>
+
+<!-- cloud sheet -->
+<div class="back" id="back" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <div class="grab"></div>
+  <header><h2 id="shTitle">Cloud &amp; sharing</h2><button class="ib" id="shClose" type="button" aria-label="Close"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></header>
+  <div class="list">
+    <div class="li"><span>Server</span><b><i class="dotl" id="d1"></i><span id="srvState" style="color:inherit">Checking…</span></b></div>
+    <div class="li"><span>Backup storage</span><b><i class="dotl" id="d2"></i><span id="stoState" style="color:inherit">–</span></b></div>
+    <div class="li"><span>Back up automatically</span><button class="sw" id="autoSw" role="switch" aria-checked="false" aria-label="Back up automatically" type="button"></button></div>
+  </div>
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Your Bolo code</div>
+    <div class="codebox"><code id="codeTxt"></code><button class="ib" id="copyCode" type="button" aria-label="Copy code"><svg class="ic" style="width:16px;height:16px"><use href="#i-copy"/></svg></button></div>
+    <p class="hint" style="margin-top:10px">This code is the key to your backup. Keep it private. Use it to restore on another phone.</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="backupNow" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-cloud"/></svg>Back up now</button>
+      <span class="hint" id="lastBk"></span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="eyebrow" style="margin-bottom:10px">Restore on this device</div>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="restoreCode" placeholder="Paste a Bolo code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Bolo code to restore"><button class="btn gray" id="restoreBtn" type="button"><svg class="ic" style="width:16px;height:16px"><use href="#i-refresh"/></svg>Restore</button></div>
+  </div>
+  <div class="status" id="cloudStatus" role="status" aria-live="polite"></div>
+</aside>
 
 <script>
 const BoloParser = (() => {
@@ -453,6 +807,305 @@ const BoloParser = (() => {
 
 </script>
 <script>
+/* Bolo scheme rules. Shared by the browser app and the serverless API.
+ * Indicative only: amounts and rules change, so every card tells the user to confirm officially.
+ * Each scheme: n/nh name (English/Hindi), i icon, c category, b/bh benefit, d documents, w where to apply,
+ * r(profile) -> [level, reason, reasonHindi]  level: 2 likely, 1 check, 0 no match. */
+const BoloSchemes = (function () {
+const CATS = ['money', 'farm', 'health', 'home', 'edu', 'work', 'safety', 'social'];
+const ageOk = (p, lo, hi) => p.age === '' || (p.age >= lo && p.age <= hi);
+const L = (en, hi) => [2, en, hi];
+const C = (en, hi) => [1, en, hi];
+const N = [0];
+const J = (p, ...j) => j.includes(p.job);
+const biz = p => J(p, 'vendor', 'shop', 'artisan');
+
+const SCHEMES = [
+ /* ---------- money and business ---------- */
+ {n:'PM SVANidhi',nh:'पीएम स्वनिधि',i:'cart',c:'money',b:'Collateral-free loan for street vendors: ₹10,000 first, then ₹20,000 and ₹50,000 as you repay on time.',bh:'ठेला-फेरी वालों के लिए बिना गारंटी कर्ज़: पहले ₹10,000, समय पर चुकाने पर ₹20,000 और ₹50,000।',d:'Aadhaar, mobile linked to Aadhaar, vendor certificate or Letter of Recommendation from the municipality',w:'pmsvanidhi.mohua.gov.in or a bank',
+  r:p=>p.job==='vendor'?(p.area==='urban'?L('You are a street vendor in an urban area.','आप शहर में ठेला/फेरी वाले विक्रेता हैं।'):C('Built for urban and nearby vendors; ask the block office whether your market is covered.','यह शहरी और आसपास के विक्रेताओं के लिए है; ब्लॉक कार्यालय से पूछें कि आपका बाज़ार शामिल है या नहीं।')):N},
+ {n:'PM Mudra Yojana',nh:'पीएम मुद्रा योजना',i:'rupee',c:'money',b:'Collateral-free small-business loans: Shishu up to ₹50,000, Kishor up to ₹5 lakh, Tarun up to ₹10 lakh.',bh:'बिना गारंटी छोटे कारोबार का कर्ज़: शिशु ₹50,000 तक, किशोर ₹5 लाख तक, तरुण ₹10 लाख तक।',d:'Identity and address proof, business proof or plan, bank statements',w:'Any bank, small finance bank or MFI',
+  r:p=>biz(p)?L('You run a small non-farm business.','आप छोटा गैर-कृषि कारोबार चलाते हैं।'):J(p,'labour','home','farmer')||p.jobless?C('Useful if you start a small business of your own.','अपना छोटा कारोबार शुरू करने पर उपयोगी।'):N},
+ {n:'PMEGP (new business subsidy)',nh:'प्रधानमंत्री रोज़गार सृजन कार्यक्रम (PMEGP)',i:'store',c:'money',b:'Subsidy of 15% to 35% on a new micro-enterprise: projects up to ₹50 lakh in manufacturing and ₹20 lakh in services.',bh:'नया छोटा उद्योग शुरू करने पर 15% से 35% सब्सिडी: विनिर्माण में ₹50 लाख और सेवा में ₹20 लाख तक की परियोजना।',d:'Aadhaar, project report, caste/special category proof if any, education proof for larger projects',w:'kviconline.gov.in/pmegpeportal or a bank',
+  r:p=>{if(!ageOk(p,18,110)||J(p,'student'))return N;if(p.jobless||J(p,'artisan'))return L('You are 18 or above and want to start your own enterprise.','आप 18 वर्ष या उससे ऊपर हैं और अपना उद्यम शुरू करना चाहते हैं।');return J(p,'vendor','shop','labour','home','other')?C('Applies to a new project, not one already running.','यह नई परियोजना के लिए है, पहले से चल रही के लिए नहीं।'):N;}},
+ {n:'Stand-Up India',nh:'स्टैंड-अप इंडिया',i:'bank',c:'money',b:'Bank loans of ₹10 lakh to ₹1 crore for a new business started by SC/ST or women entrepreneurs.',bh:'अनुसूचित जाति/जनजाति या महिला उद्यमी के नए कारोबार के लिए ₹10 लाख से ₹1 करोड़ तक का बैंक कर्ज़।',d:'Identity and address proof, caste certificate if SC/ST, business plan',w:'standupmitra.in or a bank branch',
+  r:p=>{if(!ageOk(p,18,110)||J(p,'student','farmer'))return N;return p.sc||p.gender==='female'?(biz(p)||p.jobless?L('SC/ST or woman entrepreneur starting a new business.','अनुसूचित जाति/जनजाति या महिला उद्यमी, नया कारोबार शुरू कर रही/रहे हैं।'):C('Open to SC/ST and women who start a new business.','नया कारोबार शुरू करने वाली अनुसूचित जाति/जनजाति और महिलाओं के लिए।')):N;}},
+ {n:'PM Vishwakarma',nh:'पीएम विश्वकर्मा',i:'wrench',c:'money',b:'For artisans in 18 traditional trades: ₹15,000 toolkit support, paid training and low-interest loans from ₹1 lakh.',bh:'18 पारंपरिक काम के कारीगरों के लिए: ₹15,000 औज़ार सहायता, भत्ते के साथ प्रशिक्षण और ₹1 लाख से सस्ता कर्ज़।',d:'Aadhaar, mobile, bank account, proof of trade',w:'pmvishwakarma.gov.in or a CSC',
+  r:p=>p.job==='artisan'?(ageOk(p,18,110)?L('You are an artisan aged 18 or above.','आप 18 वर्ष या अधिक आयु के कारीगर हैं।'):N):p.job==='shop'?C('Applies if your trade is one of the 18 listed, for example a tailor or barber.','यदि आपका काम सूची के 18 कामों में है, जैसे दर्ज़ी या नाई, तो लागू।'):N},
+ {n:'CGTMSE (collateral-free business loans)',nh:'सूक्ष्म एवं लघु उद्यम क्रेडिट गारंटी (CGTMSE)',i:'shield',c:'money',b:'Business loans without collateral, backed by a government guarantee to the bank. Large limits; ask your bank.',bh:'बिना गिरवी के कारोबारी कर्ज़, बैंक को सरकारी गारंटी के साथ। सीमा बड़ी है; बैंक से पूछें।',d:'Business registration (Udyam), identity and address proof, project details',w:'Any bank or NBFC lender',
+  r:p=>biz(p)?C('You run a micro or small business; your bank can apply the guarantee cover.','आप सूक्ष्म/लघु कारोबार चलाते हैं; आपका बैंक गारंटी कवर लगा सकता है।'):N},
+ {n:'Startup India',nh:'स्टार्टअप इंडिया',i:'flame',c:'money',b:'Recognition, tax benefits and funding support for new innovative businesses.',bh:'नए नवाचारी कारोबार के लिए मान्यता, कर लाभ और फंडिंग सहायता।',d:'Company or LLP registration, PAN, description of the innovation',w:'startupindia.gov.in',
+  r:p=>ageOk(p,18,110)&&(J(p,'student','other','shop')||p.jobless)?C('For a new, innovative business with a registered company or LLP.','पंजीकृत कंपनी या LLP वाले नए, नवाचारी कारोबार के लिए।'):N},
+ {n:'DAY-NRLM / Lakhpati Didi',nh:'दीनदयाल अंत्योदय योजना – ग्रामीण आजीविका मिशन (लखपति दीदी)',i:'user',c:'money',b:'Women self-help groups get training, low-interest bank loans and support to earn ₹1 lakh or more a year.',bh:'महिला स्वयं सहायता समूहों को प्रशिक्षण, सस्ता बैंक कर्ज़ और साल में ₹1 लाख या अधिक कमाने में मदद।',d:'Aadhaar, bank account, membership of a self-help group',w:'Block office or the village SHG federation',
+  r:p=>p.gender==='female'&&p.area==='rural'?(p.shg?L('You are a woman in a village and belong to a self-help group.','आप गाँव की महिला हैं और स्वयं सहायता समूह की सदस्य हैं।'):C('Join or form a self-help group in your village to get these benefits.','ये लाभ पाने के लिए अपने गाँव में स्वयं सहायता समूह से जुड़ें या बनाएँ।')):p.shg&&p.gender==='female'?C('Available mostly in rural areas; ask the block office.','ज़्यादातर ग्रामीण क्षेत्रों में उपलब्ध; ब्लॉक कार्यालय से पूछें।'):N},
+ {n:'DAY-NULM (urban livelihoods)',nh:'दीनदयाल अंत्योदय योजना – शहरी आजीविका मिशन',i:'home',c:'money',b:'Skill training, loans and shelter for the urban poor, with support for street vendors and self-help groups.',bh:'शहरी गरीबों के लिए कौशल प्रशिक्षण, कर्ज़ और आश्रय, फेरीवालों और स्वयं सहायता समूहों को सहायता।',d:'Aadhaar, address proof, bank account, income or BPL proof',w:'Municipal office / urban local body',
+  r:p=>p.area==='urban'?(J(p,'vendor','labour')||p.bpl?L('You live in a town or city and work in the informal sector or have a low income.','आप शहर में रहते हैं और अनौपचारिक काम करते हैं या आय कम है।'):C('Open to urban poor households; ask your municipal office.','शहरी गरीब परिवारों के लिए; नगर निकाय कार्यालय से पूछें।')):N},
+
+ /* ---------- farming ---------- */
+ {n:'PM-KISAN',nh:'पीएम-किसान सम्मान निधि',i:'sprout',c:'farm',b:'₹6,000 a year in three instalments of ₹2,000 for landholding farmer families.',bh:'ज़मीन वाले किसान परिवारों को साल में ₹6,000, ₹2,000 की तीन किस्तों में।',d:'Aadhaar, land records, bank account',w:'pmkisan.gov.in or a CSC',
+  r:p=>p.land||p.job==='farmer'?(p.land?L('You are a farmer who owns land.','आप ज़मीन के मालिक किसान हैं।'):C('Farmers qualify when the family holds cultivable land in its name.','परिवार के नाम खेती की ज़मीन होने पर किसान पात्र होते हैं।')):N},
+ {n:'Kisan Credit Card',nh:'किसान क्रेडिट कार्ड',i:'bank',c:'farm',b:'Farm credit with interest support, about 4% effective if repaid on time. Also for fishers and animal rearers.',bh:'ब्याज सहायता के साथ खेती का कर्ज़, समय पर चुकाने पर लगभग 4% ब्याज। मछुआरों और पशुपालकों के लिए भी।',d:'Aadhaar, land records or tenancy proof, bank account, photo',w:'Any bank, cooperative bank or CSC',
+  r:p=>p.job==='farmer'?(p.land?L('You are a farmer who owns land.','आप ज़मीन के मालिक किसान हैं।'):C('Farmers, tenant farmers and sharecroppers can apply.','किसान, किराएदार किसान और बटाईदार आवेदन कर सकते हैं।')):p.land?C('You own land, so you can apply for farm credit.','आपके पास ज़मीन है, इसलिए खेती के कर्ज़ के लिए आवेदन कर सकते हैं।'):N},
+ {n:'PM Fasal Bima Yojana (crop insurance)',nh:'पीएम फसल बीमा योजना',i:'shield',c:'farm',b:'Crop insurance: you pay only 1.5% to 5% of the sum insured and the government pays the rest.',bh:'फसल बीमा: आप बीमित राशि का सिर्फ़ 1.5% से 5% देते हैं, बाकी सरकार देती है।',d:'Aadhaar, land records or sowing certificate, bank account',w:'Your bank, CSC or pmfby.gov.in',
+  r:p=>p.job==='farmer'?L('You grow crops, so your crop can be insured.','आप फसल उगाते हैं, इसलिए आपकी फसल का बीमा हो सकता है।'):p.land?C('If you or a tenant grow crops on your land, insure them.','यदि आपकी ज़मीन पर फसल उगती है तो उसका बीमा कराएँ।'):N},
+ {n:'PM Kisan Maandhan (farmer pension)',nh:'पीएम किसान मानधन योजना',i:'rupee',c:'farm',b:'₹3,000 a month pension from age 60 for small and marginal farmers who join at 18 to 40 with a small monthly contribution.',bh:'18 से 40 वर्ष में जुड़ने वाले छोटे और सीमांत किसानों को 60 वर्ष के बाद ₹3,000 मासिक पेंशन, थोड़े मासिक अंशदान के साथ।',d:'Aadhaar, bank account, land records',w:'CSC or maandhan.in',
+  r:p=>(p.job==='farmer'||p.land)&&ageOk(p,18,40)?(p.age===''?C('Open to farmers aged 18 to 40; enter your age to confirm.','18 से 40 वर्ष के किसानों के लिए; पुष्टि के लिए अपनी उम्र भरें।'):L('You are a farmer aged 18 to 40.','आप 18 से 40 वर्ष के किसान हैं।')):N},
+ {n:'Soil Health Card',nh:'मृदा स्वास्थ्य कार्ड',i:'sprout',c:'farm',b:'Free soil testing and a card telling you which fertiliser your field needs, and how much.',bh:'मुफ़्त मिट्टी जाँच और कार्ड, जो बताता है कि आपके खेत को कौन-सी खाद कितनी चाहिए।',d:'Aadhaar, land details',w:'Block agriculture office or soilhealth.dac.gov.in',
+  r:p=>p.job==='farmer'||p.land?L('You farm land and can get your soil tested.','आप खेती करते हैं और मिट्टी की जाँच करा सकते हैं।'):N},
+ {n:'PM-KUSUM (solar pumps)',nh:'पीएम-कुसुम (सोलर पंप)',i:'flame',c:'farm',b:'Subsidy to install a solar irrigation pump or a small solar plant on your farm land.',bh:'खेत में सोलर सिंचाई पंप या छोटा सोलर संयंत्र लगाने पर सब्सिडी।',d:'Aadhaar, land records, bank account',w:'State nodal agency / DISCOM',
+  r:p=>p.land||p.job==='farmer'?C('Farmers with irrigation need can apply; subsidy and rules depend on your state.','सिंचाई की ज़रूरत वाले किसान आवेदन कर सकते हैं; सब्सिडी और नियम राज्य पर निर्भर।'):N},
+ {n:'PM Matsya Sampada (fisheries)',nh:'पीएम मत्स्य संपदा योजना',i:'sprout',c:'farm',b:'Subsidy for fish farming, boats, nets and cold storage, with higher support for women and SC/ST.',bh:'मछली पालन, नाव, जाल और कोल्ड स्टोरेज पर सब्सिडी, महिलाओं और अनुसूचित जाति/जनजाति को अधिक सहायता।',d:'Aadhaar, bank account, project details',w:'District fisheries office or pmmsy.dof.gov.in',
+  r:p=>p.job==='farmer'&&p.area==='rural'?C('If you farm fish or work in fishing, ask the fisheries office.','यदि आप मछली पालन या मछली पकड़ने का काम करते हैं तो मत्स्य कार्यालय से पूछें।'):N},
+ {n:'Agriculture Infrastructure Fund',nh:'कृषि अवसंरचना कोष',i:'store',c:'farm',b:'Loans up to ₹2 crore for farm storage, cold stores and processing, with 3% interest subsidy.',bh:'भंडारण, कोल्ड स्टोर और प्रसंस्करण के लिए ₹2 करोड़ तक का कर्ज़, 3% ब्याज सब्सिडी के साथ।',d:'Aadhaar, project report, land or lease papers',w:'agriinfra.dac.gov.in or a bank',
+  r:p=>p.job==='farmer'&&ageOk(p,18,110)?C('For farmers building storage, a cold store or a processing unit.','भंडारण, कोल्ड स्टोर या प्रसंस्करण इकाई बनाने वाले किसानों के लिए।'):N},
+
+ /* ---------- health ---------- */
+ {n:'Ayushman Bharat PM-JAY',nh:'आयुष्मान भारत पीएम-जय',i:'heart',c:'health',b:'Health cover of ₹5 lakh per family per year in listed hospitals; everyone aged 70+ is covered.',bh:'सूचीबद्ध अस्पतालों में प्रति परिवार प्रति वर्ष ₹5 लाख का स्वास्थ्य बीमा; 70+ आयु के सभी लोग शामिल।',d:'Aadhaar, ration card, eligibility check',w:'mera.pmjay.gov.in or an empanelled hospital',
+  r:p=>p.age!==''&&p.age>=70?L('Everyone aged 70 and above can get this cover.','70 वर्ष और उससे अधिक आयु के सभी लोगों को यह कवर मिल सकता है।'):p.bpl?L('Poor households on the official list are covered.','सूची में शामिल गरीब परिवार इसके तहत आते हैं।'):J(p,'vendor','farmer','artisan','labour','home')?C('Check on the PM-JAY site whether your household is on the eligibility list.','PM-JAY की साइट पर जाँचें कि आपका परिवार पात्रता सूची में है या नहीं।'):N},
+ {n:'Janani Suraksha Yojana',nh:'जननी सुरक्षा योजना',i:'heart',c:'health',b:'Cash help for giving birth in a government or accredited hospital, with free delivery care.',bh:'सरकारी या मान्यता प्राप्त अस्पताल में प्रसव पर नकद सहायता और मुफ़्त प्रसव सेवा।',d:'Aadhaar, MCP card, bank account',w:'ASHA worker, Anganwadi or the nearest health centre',
+  r:p=>p.preg?L('You are expecting a child.','आप गर्भवती हैं।'):N},
+ {n:'PM Surakshit Matritva Abhiyan',nh:'पीएम सुरक्षित मातृत्व अभियान',i:'heart',c:'health',b:'Free check-ups by a doctor on the 9th of every month during pregnancy.',bh:'गर्भावस्था में हर महीने की 9 तारीख को डॉक्टर से मुफ़्त जाँच।',d:'Pregnancy proof, Aadhaar',w:'Government hospital or health centre',
+  r:p=>p.preg?L('You are expecting a child.','आप गर्भवती हैं।'):N},
+ {n:'PM Matru Vandana',nh:'पीएम मातृ वंदना योजना',i:'heart',c:'health',b:'Cash support of ₹5,000 in instalments for a first child, for nutrition and rest.',bh:'पहले बच्चे के पोषण और आराम के लिए किस्तों में ₹5,000 की नकद सहायता।',d:'Aadhaar, bank account, health-card or pregnancy proof',w:'Anganwadi centre or health centre',
+  r:p=>p.preg?L('You are expecting or recently had your first child.','आप पहले बच्चे की उम्मीद कर रही हैं या हाल ही में माँ बनी हैं।'):N},
+ {n:'Universal Immunisation Programme',nh:'सार्वभौमिक टीकाकरण कार्यक्रम',i:'shield',c:'health',b:'Free vaccines for pregnant women and for children from birth.',bh:'गर्भवती महिलाओं और जन्म से बच्चों के लिए मुफ़्त टीके।',d:'Mother and child protection card',w:'Anganwadi, ASHA worker or health centre',
+  r:p=>p.preg||p.girl?L('You are expecting or have a young child.','आप गर्भवती हैं या आपका छोटा बच्चा है।'):N},
+ {n:'Jan Aushadhi (cheap medicines)',nh:'जन औषधि केंद्र',i:'heart',c:'health',b:'Quality generic medicines at far lower prices at Jan Aushadhi Kendras.',bh:'जन औषधि केंद्रों पर बहुत कम दाम में अच्छी जेनेरिक दवाइयाँ।',d:'Doctor\'s prescription',w:'Nearest Jan Aushadhi Kendra',
+  r:p=>p.bpl||(p.age!==''&&p.age>=50)?C('Saves money if you or your family buy medicines regularly.','यदि आप या परिवार नियमित दवाइयाँ खरीदते हैं तो पैसे बचते हैं।'):N},
+
+ /* ---------- home, energy, water ---------- */
+ {n:'PM Awas Yojana (Gramin)',nh:'पीएम आवास योजना (ग्रामीण)',i:'home',c:'home',b:'Help to build a pucca house for rural families without one (about ₹1.2 lakh in plain areas).',bh:'बिना पक्के घर वाले ग्रामीण परिवारों को पक्का घर बनाने में मदद (मैदानी इलाकों में लगभग ₹1.2 लाख)।',d:'Aadhaar, bank account, job card',w:'Gram Panchayat or block office',
+  r:p=>p.area==='rural'&&p.nohouse?(p.bpl?L('You live in a village without a pucca house and have a ration card.','आप गाँव में रहते हैं, पक्का घर नहीं है और राशन कार्ड है।'):C('Selection uses the housing survey list; ask the Gram Panchayat.','चयन आवास सर्वे सूची से होता है; ग्राम पंचायत से पूछें।')):N},
+ {n:'PM Awas Yojana (Urban) 2.0',nh:'पीएम आवास योजना (शहरी) 2.0',i:'home',c:'home',b:'Interest subsidy on home loans (up to about ₹1.8 lakh) for urban families earning up to ₹9 lakh a year who own no pucca house.',bh:'शहरी परिवार (सालाना आय ₹9 लाख तक, पक्का घर नहीं) को होम लोन पर ब्याज सब्सिडी (लगभग ₹1.8 लाख तक)।',d:'Aadhaar, income proof, bank account, no-pucca-house declaration',w:'pmay-urban.gov.in, municipal office or your bank',
+  r:p=>p.area==='urban'&&p.nohouse?(p.bpl?L('You live in a city or town without a pucca house and have a low income.','आप शहर में रहते हैं, पक्का घर नहीं है और आय कम है।'):C('Income must be up to ₹9 lakh a year; check the category on the portal.','आय सालाना ₹9 लाख तक होनी चाहिए; पोर्टल पर श्रेणी जाँचें।')):N},
+ {n:'PM Surya Ghar (rooftop solar)',nh:'पीएम सूर्य घर: मुफ़्त बिजली योजना',i:'flame',c:'home',b:'Subsidy up to ₹78,000 on rooftop solar and up to 300 free units of electricity a month.',bh:'छत पर सोलर लगाने पर ₹78,000 तक सब्सिडी और हर महीने 300 यूनिट तक मुफ़्त बिजली।',d:'Electricity bill, Aadhaar, bank account, roof ownership',w:'pmsuryaghar.gov.in',
+  r:p=>!p.nohouse&&ageOk(p,18,110)&&!J(p,'student')?C('If you own your house with a suitable roof, you can apply.','यदि आपके अपने घर की छत उपयुक्त है तो आवेदन कर सकते हैं।'):N},
+ {n:'PM Ujjwala Yojana',nh:'पीएम उज्ज्वला योजना',i:'flame',c:'home',b:'A free LPG connection for women from poor households.',bh:'गरीब परिवार की महिलाओं को मुफ़्त एलपीजी कनेक्शन।',d:'Aadhaar, ration card, bank account, BPL proof',w:'Nearest LPG distributor',
+  r:p=>p.gender==='female'&&p.nolpg?(p.bpl?L('You are a woman from a ration-card household with no LPG connection.','आप राशन कार्ड वाले परिवार की महिला हैं और एलपीजी कनेक्शन नहीं है।'):C('Needs poor-household (BPL) proof; check at the distributor.','गरीब परिवार (BPL) का प्रमाण चाहिए; वितरक से पूछें।')):N},
+ {n:'Jal Jeevan Mission (tap water)',nh:'जल जीवन मिशन (हर घर जल)',i:'home',c:'home',b:'A tap water connection at home for every rural household.',bh:'हर ग्रामीण घर में नल से पानी का कनेक्शन।',d:'Aadhaar, address proof',w:'Gram Panchayat or village water committee',
+  r:p=>p.area==='rural'?C('Your village may already be covered; ask the Gram Panchayat.','आपका गाँव शायद पहले से शामिल है; ग्राम पंचायत से पूछें।'):N},
+ {n:'Swachh Bharat Mission (toilet)',nh:'स्वच्छ भारत मिशन (शौचालय)',i:'home',c:'home',b:'₹12,000 incentive to build a household toilet for eligible rural families.',bh:'पात्र ग्रामीण परिवारों को घर में शौचालय बनाने पर ₹12,000 प्रोत्साहन।',d:'Aadhaar, bank account, ration card',w:'Gram Panchayat or block office',
+  r:p=>p.area==='rural'&&p.nohouse?(p.bpl?L('You live in a village and may not have a toilet; poor families qualify.','आप गाँव में रहते हैं और शौचालय नहीं हो सकता; गरीब परिवार पात्र हैं।'):C('Ask the Gram Panchayat if your family qualifies.','ग्राम पंचायत से पूछें कि आपका परिवार पात्र है या नहीं।')):N},
+
+ /* ---------- education ---------- */
+ {n:'PM Vidyalaxmi (education loan)',nh:'पीएम विद्यालक्ष्मी (शिक्षा ऋण)',i:'cap',c:'edu',b:'Collateral-free education loan for admission to top institutions, with 3% interest subsidy up to ₹10 lakh for family income up to ₹8 lakh.',bh:'चुनिंदा शीर्ष संस्थानों में प्रवेश पर बिना गारंटी शिक्षा ऋण; पारिवारिक आय ₹8 लाख तक होने पर ₹10 लाख तक 3% ब्याज सब्सिडी।',d:'Admission letter, Aadhaar, income proof, bank account',w:'pmvidyalaxmi.co.in',
+  r:p=>J(p,'student')?(p.bpl?L('You are a student and your family has a low income.','आप विद्यार्थी हैं और परिवार की आय कम है।'):C('Admission must be to a listed institution; family income up to ₹8 lakh for the subsidy.','प्रवेश सूचीबद्ध संस्थान में होना चाहिए; सब्सिडी के लिए पारिवारिक आय ₹8 लाख तक।')):N},
+ {n:'Central Sector Scholarship (college)',nh:'केंद्रीय क्षेत्र छात्रवृत्ति योजना',i:'cap',c:'edu',b:'Yearly scholarship for college students with top marks and family income up to ₹4.5 lakh.',bh:'अच्छे अंक पाने वाले कॉलेज छात्रों को, जिनके परिवार की आय ₹4.5 लाख तक है, वार्षिक छात्रवृत्ति।',d:'Marksheet, income certificate, Aadhaar, bank account',w:'scholarships.gov.in',
+  r:p=>J(p,'student')&&ageOk(p,17,30)?(p.bpl?L('You are a student from a low-income family.','आप कम आय वाले परिवार के विद्यार्थी हैं।'):C('You need top marks and a family income up to ₹4.5 lakh.','उच्च अंक और परिवार की आय ₹4.5 लाख तक होनी चाहिए।')):N},
+ {n:'Post-Matric Scholarship for SC',nh:'अनुसूचित जाति पोस्ट-मैट्रिक छात्रवृत्ति',i:'cap',c:'edu',b:'Fee and maintenance support for SC students studying after class 10 (family income up to ₹2.5 lakh).',bh:'कक्षा 10 के बाद पढ़ रहे अनुसूचित जाति के छात्रों को फीस और रख-रखाव सहायता (पारिवारिक आय ₹2.5 लाख तक)।',d:'Caste certificate, income certificate, marksheet, bank account',w:'scholarships.gov.in',
+  r:p=>J(p,'student')&&p.sc?L('You are a student from an SC/ST family.','आप अनुसूचित जाति/जनजाति परिवार के विद्यार्थी हैं।'):N},
+ {n:'PM YASASVI (OBC scholarship)',nh:'पीएम यशस्वी (ओबीसी छात्रवृत्ति)',i:'cap',c:'edu',b:'Scholarships for OBC, EBC and DNT students from class 9 up to college.',bh:'ओबीसी, ईबीसी और डीएनटी विद्यार्थियों के लिए कक्षा 9 से कॉलेज तक छात्रवृत्ति।',d:'Caste certificate, income certificate, marksheet, bank account',w:'scholarships.gov.in',
+  r:p=>J(p,'student')&&p.obc?L('You are a student from an OBC family.','आप ओबीसी परिवार के विद्यार्थी हैं।'):N},
+ {n:'Minority scholarships',nh:'अल्पसंख्यक छात्रवृत्ति',i:'cap',c:'edu',b:'Pre-matric, post-matric and merit-cum-means scholarships for students of notified minority communities.',bh:'अधिसूचित अल्पसंख्यक समुदायों के छात्रों के लिए प्री-मैट्रिक, पोस्ट-मैट्रिक और मेरिट-कम-मीन्स छात्रवृत्ति।',d:'Community certificate/declaration, income certificate, marksheet, bank account',w:'scholarships.gov.in',
+  r:p=>J(p,'student')&&p.minority?L('You are a student from a minority community.','आप अल्पसंख्यक समुदाय के विद्यार्थी हैं।'):N},
+ {n:'National Means-cum-Merit Scholarship',nh:'राष्ट्रीय साधन-सह-मेधा छात्रवृत्ति',i:'cap',c:'edu',b:'₹12,000 a year for class 9 to 12 students in government schools who pass a merit test (family income up to ₹3.5 lakh).',bh:'सरकारी स्कूलों के कक्षा 9 से 12 के छात्रों को मेरिट परीक्षा पास करने पर ₹12,000 वार्षिक (पारिवारिक आय ₹3.5 लाख तक)।',d:'Marksheet, income certificate, school certificate, bank account',w:'scholarships.gov.in',
+  r:p=>J(p,'student')&&ageOk(p,12,19)?(p.bpl?L('You are a school student from a low-income family.','आप कम आय वाले परिवार के स्कूली विद्यार्थी हैं।'):C('Needs a government school, a merit test and family income up to ₹3.5 lakh.','सरकारी स्कूल, मेरिट परीक्षा और पारिवारिक आय ₹3.5 लाख तक चाहिए।')):N},
+ {n:'PM Poshan (school meals)',nh:'पीएम पोषण (मिड-डे मील)',i:'heart',c:'edu',b:'A free hot cooked meal for children in government and aided schools, class 1 to 8.',bh:'सरकारी और सहायता प्राप्त स्कूलों में कक्षा 1 से 8 के बच्चों को मुफ़्त गरम पका भोजन।',d:'School enrolment',w:'Your child\'s school',
+  r:p=>J(p,'student')&&ageOk(p,5,14)?L('You are a school-going child in classes 1 to 8.','आप कक्षा 1 से 8 के स्कूली बच्चे हैं।'):N},
+ {n:'Scholarships for students with disability',nh:'दिव्यांग छात्र छात्रवृत्ति',i:'cap',c:'edu',b:'Pre-matric, post-matric and top-class scholarships for students with 40% or more disability.',bh:'40% या अधिक दिव्यांगता वाले छात्रों के लिए प्री-मैट्रिक, पोस्ट-मैट्रिक और उच्च शिक्षा छात्रवृत्ति।',d:'Disability certificate or UDID, income certificate, marksheet, bank account',w:'scholarships.gov.in',
+  r:p=>J(p,'student')&&p.disab?L('You are a student with a disability.','आप दिव्यांग विद्यार्थी हैं।'):N},
+
+ /* ---------- skills and work ---------- */
+ {n:'PM Kaushal Vikas Yojana (free skill training)',nh:'पीएम कौशल विकास योजना',i:'wrench',c:'work',b:'Free short-term skill training with a certificate and placement help.',bh:'प्रमाणपत्र और नौकरी दिलाने में मदद के साथ मुफ़्त अल्पकालिक कौशल प्रशिक्षण।',d:'Aadhaar, bank account, education proof',w:'skillindiadigital.gov.in or a training centre',
+  r:p=>ageOk(p,15,45)&&(p.jobless||J(p,'student','labour','other'))?L('You are 15 to 45 and can train for a new skill.','आप 15 से 45 वर्ष के हैं और नया हुनर सीख सकते हैं।'):ageOk(p,15,45)&&J(p,'vendor','shop','artisan','home')?C('Useful if you want a certificate or a new trade skill.','प्रमाणपत्र या नया हुनर चाहिए तो उपयोगी।'):N},
+ {n:'DDU-GKY (rural youth skills and jobs)',nh:'दीनदयाल उपाध्याय ग्रामीण कौशल्य योजना',i:'hat',c:'work',b:'Free skill training and job placement for rural youth aged 15 to 35 from poor families.',bh:'गरीब परिवारों के 15 से 35 वर्ष के ग्रामीण युवाओं को मुफ़्त कौशल प्रशिक्षण और नौकरी।',d:'Aadhaar, age proof, ration card or BPL proof',w:'ddugky.gov.in or the block office',
+  r:p=>p.area==='rural'&&ageOk(p,15,35)?(p.bpl||p.jobless?L('You are rural youth aged 15 to 35 from a poor family or looking for work.','आप 15 से 35 वर्ष के ग्रामीण युवा हैं, गरीब परिवार से हैं या काम खोज रहे हैं।'):C('Open to rural youth aged 15 to 35; poor families get priority.','15 से 35 वर्ष के ग्रामीण युवाओं के लिए; गरीब परिवारों को प्राथमिकता।')):N},
+ {n:'National Apprenticeship Promotion Scheme',nh:'राष्ट्रीय प्रशिक्षुता प्रोत्साहन योजना',i:'wrench',c:'work',b:'The government shares the stipend when a company trains you as an apprentice.',bh:'जब कोई कंपनी आपको प्रशिक्षु बनाती है तो सरकार वजीफ़े का हिस्सा देती है।',d:'Aadhaar, education proof, bank account',w:'apprenticeshipindia.gov.in',
+  r:p=>ageOk(p,14,35)&&(p.jobless||J(p,'student'))?C('You can apply for apprenticeships with companies on the portal.','आप पोर्टल पर कंपनियों में प्रशिक्षुता के लिए आवेदन कर सकते हैं।'):N},
+ {n:'PM Internship Scheme',nh:'पीएम इंटर्नशिप योजना',i:'user',c:'work',b:'A paid internship of 6 to 9 months in a top company with a ₹9,000 monthly stipend, for ages 18 to 25. Rules were revised in 2026.',bh:'शीर्ष कंपनी में 6 से 9 महीने की इंटर्नशिप, ₹9,000 मासिक वजीफ़ा, 18 से 25 वर्ष के लिए। 2026 में नियम बदले।',d:'Aadhaar, Aadhaar-linked mobile, bank account, education proof',w:'pminternship.mca.gov.in',
+  r:p=>ageOk(p,18,25)&&(p.jobless||J(p,'student'))?(p.jobless?L('You are 18 to 25 and looking for work.','आप 18 से 25 वर्ष के हैं और काम खोज रहे हैं।'):C('Final-year students can apply; check current rules on the portal.','अंतिम वर्ष के छात्र आवेदन कर सकते हैं; पोर्टल पर नए नियम देखें।')):N},
+ {n:'Employment Linked Incentive (first job)',nh:'रोज़गार से जुड़ी प्रोत्साहन योजना (पहली नौकरी)',i:'rupee',c:'work',b:'Up to one month\'s wage (up to ₹15,000) as an incentive for people taking their first formal job registered with EPFO. Check latest rules.',bh:'EPFO में दर्ज पहली औपचारिक नौकरी पर एक महीने का वेतन (₹15,000 तक) प्रोत्साहन। ताज़ा नियम जाँचें।',d:'Aadhaar-linked UAN, bank account',w:'epfindia.gov.in or your employer',
+  r:p=>ageOk(p,18,40)&&(p.jobless||J(p,'student'))?C('Applies when you start a first job with an employer registered under EPFO.','EPFO में पंजीकृत नियोक्ता के साथ पहली नौकरी शुरू करने पर लागू।'):N},
+ {n:'MGNREGA',nh:'मनरेगा',i:'hat',c:'work',b:'Up to 100 days of guaranteed paid unskilled work a year for rural households.',bh:'ग्रामीण परिवारों को साल में 100 दिन तक गारंटीशुदा मज़दूरी वाला काम।',d:'Job card (apply at Gram Panchayat), Aadhaar, bank account',w:'Gram Panchayat',
+  r:p=>p.area!=='rural'?N:(p.job==='labour'||p.bpl)?L('Rural household that can use paid manual work.','ग्रामीण परिवार जो मज़दूरी वाले काम का लाभ ले सकता है।'):C('Any rural adult willing to do manual work can register.','काम करने को तैयार कोई भी ग्रामीण वयस्क पंजीकरण करा सकता है।')},
+
+ /* ---------- insurance, pension, savings ---------- */
+ {n:'PM Jeevan Jyoti Bima',nh:'पीएम जीवन ज्योति बीमा योजना',i:'shield',c:'safety',b:'₹2 lakh life cover for about ₹436 a year, auto-debited from your bank account.',bh:'लगभग ₹436 सालाना में ₹2 लाख का जीवन बीमा, बैंक खाते से अपने-आप कटता है।',d:'Bank account, Aadhaar',w:'Your bank branch or net banking',
+  r:p=>{if(!ageOk(p,18,50))return N;return p.bank&&p.age!==''?L('You are aged 18 to 50 with a bank account.','आप 18 से 50 वर्ष के हैं और बैंक खाता है।'):C(p.bank?'Open to ages 18 to 50; enter your age to confirm.':'Open a bank account first (see PM Jan Dhan).',p.bank?'18 से 50 वर्ष के लिए; पुष्टि के लिए उम्र भरें।':'पहले बैंक खाता खोलें (पीएम जन धन देखें)।');}},
+ {n:'PM Suraksha Bima',nh:'पीएम सुरक्षा बीमा योजना',i:'shield',c:'safety',b:'₹2 lakh cover for accidental death or full disability for about ₹20 a year.',bh:'लगभग ₹20 सालाना में दुर्घटना से मृत्यु या पूर्ण विकलांगता पर ₹2 लाख का बीमा।',d:'Bank account, Aadhaar',w:'Your bank branch or net banking',
+  r:p=>{if(!ageOk(p,18,70))return N;return p.bank&&p.age!==''?L('You are aged 18 to 70 with a bank account.','आप 18 से 70 वर्ष के हैं और बैंक खाता है।'):C(p.bank?'Open to ages 18 to 70; enter your age to confirm.':'Open a bank account first.',p.bank?'18 से 70 वर्ष के लिए; पुष्टि के लिए उम्र भरें।':'पहले बैंक खाता खोलें।');}},
+ {n:'Atal Pension Yojana',nh:'अटल पेंशन योजना',i:'rupee',c:'safety',b:'A fixed monthly pension of ₹1,000 to ₹5,000 from age 60, depending on what you contribute.',bh:'60 वर्ष के बाद ₹1,000 से ₹5,000 तक तय मासिक पेंशन, आपके अंशदान पर निर्भर।',d:'Bank account, mobile number, Aadhaar',w:'Your bank branch',
+  r:p=>{if(!ageOk(p,18,40))return N;return p.bank&&p.age!==''?L('You are aged 18 to 40 with a bank account. Not open to income-tax payers.','आप 18 से 40 वर्ष के हैं और बैंक खाता है। आयकर दाता पात्र नहीं।'):C(p.bank?'Open to ages 18 to 40; enter your age to confirm.':'Open a bank account first.',p.bank?'18 से 40 वर्ष के लिए; पुष्टि के लिए उम्र भरें।':'पहले बैंक खाता खोलें।');}},
+ {n:'PM Shram Yogi Maandhan',nh:'पीएम श्रम योगी मानधन',i:'rupee',c:'safety',b:'₹3,000 a month pension from age 60 for unorganised workers aged 18 to 40 earning up to ₹15,000 a month.',bh:'18 से 40 वर्ष के असंगठित मज़दूरों (मासिक आय ₹15,000 तक) को 60 के बाद ₹3,000 मासिक पेंशन।',d:'Aadhaar, bank account, mobile number',w:'CSC or maandhan.in',
+  r:p=>J(p,'labour','vendor','artisan')&&ageOk(p,18,40)?(p.age===''?C('Open to workers aged 18 to 40; enter your age to confirm.','18 से 40 वर्ष के कामगारों के लिए; पुष्टि के लिए उम्र भरें।'):L('You are an unorganised worker aged 18 to 40.','आप 18 से 40 वर्ष के असंगठित कामगार हैं।')):N},
+ {n:'PM Jan Dhan Yojana',nh:'पीएम जन धन योजना',i:'bank',c:'safety',b:'A zero-balance bank account with a RuPay debit card and accident cover.',bh:'ज़ीरो बैलेंस बैंक खाता, रुपे डेबिट कार्ड और दुर्घटना बीमा के साथ।',d:'Aadhaar or other ID',w:'Any bank branch or banking correspondent',
+  r:p=>!p.bank?L('You do not have a bank account yet, and most schemes pay into one.','आपका अभी बैंक खाता नहीं है, और ज़्यादातर योजनाओं का पैसा खाते में आता है।'):N},
+ {n:'e-Shram card',nh:'ई-श्रम कार्ड',i:'id',c:'safety',b:'A national ID for unorganised workers with free accident insurance of ₹2 lakh.',bh:'असंगठित मज़दूरों का राष्ट्रीय पहचान पत्र, ₹2 लाख के मुफ़्त दुर्घटना बीमा के साथ।',d:'Aadhaar, mobile linked to Aadhaar, bank account',w:'eshram.gov.in or a CSC',
+  r:p=>{if(!ageOk(p,16,59))return N;return J(p,'labour','vendor','artisan')?L('You work in the unorganised sector and are aged 16 to 59.','आप असंगठित क्षेत्र में काम करते हैं और 16 से 59 वर्ष के हैं।'):p.job==='farmer'?C('Agricultural workers can register.','खेतिहर मज़दूर पंजीकरण करा सकते हैं।'):N;}},
+ {n:'Sukanya Samriddhi',nh:'सुकन्या समृद्धि योजना',i:'heart',c:'safety',b:'A savings account for a girl child with a government-set interest rate and tax benefits.',bh:'बेटी के लिए बचत खाता, सरकार तय ब्याज दर और कर लाभ के साथ।',d:'Girl\'s birth certificate, parent ID and address proof',w:'Post office or bank',
+  r:p=>p.girl?L('You have a daughter under 10.','आपकी 10 वर्ष से छोटी बेटी है।'):N},
+ {n:'Senior Citizens\' Savings Scheme',nh:'वरिष्ठ नागरिक बचत योजना',i:'rupee',c:'safety',b:'A post-office savings scheme for people aged 60+ with a government-set interest rate, paid every quarter.',bh:'60+ आयु के लोगों के लिए डाकघर की बचत योजना, सरकार तय ब्याज, हर तिमाही भुगतान।',d:'Age proof, Aadhaar, PAN, photo',w:'Post office or bank',
+  r:p=>p.age!==''&&p.age>=60?L('You are 60 or above.','आप 60 वर्ष या उससे अधिक के हैं।'):N},
+
+ /* ---------- food and social support ---------- */
+ {n:'Free ration (PM Garib Kalyan Anna Yojana)',nh:'मुफ़्त राशन (पीएम गरीब कल्याण अन्न योजना)',i:'cart',c:'social',b:'5 kg of free foodgrain per person per month for families with a ration card.',bh:'राशन कार्ड वाले परिवारों को प्रति व्यक्ति हर महीने 5 किलो मुफ़्त अनाज।',d:'Ration card, Aadhaar',w:'Your ration shop or food department',
+  r:p=>p.bpl?L('You have a ration card for a poor household.','आपके पास गरीब परिवार का राशन कार्ड है।'):J(p,'labour','vendor','home')?C('Apply for a ration card if your family has none.','यदि आपके परिवार के पास राशन कार्ड नहीं है तो बनवाएँ।'):N},
+ {n:'One Nation One Ration Card',nh:'वन नेशन वन राशन कार्ड',i:'id',c:'social',b:'Collect your ration from any ration shop in India with the same card, useful if you move for work.',bh:'एक ही कार्ड से देश की किसी भी राशन दुकान से राशन लें, काम के लिए बाहर जाने पर उपयोगी।',d:'Ration card, Aadhaar linked to the card',w:'Any ration shop (Mera Ration app)',
+  r:p=>p.bpl&&J(p,'labour','vendor')?L('You have a ration card and may work away from home.','आपके पास राशन कार्ड है और आप घर से बाहर काम कर सकते हैं।'):N},
+ {n:'Old Age Pension (NSAP)',nh:'वृद्धावस्था पेंशन (NSAP)',i:'user',c:'social',b:'Monthly pension for the elderly in poor households (central share ₹200 to ₹500; many states add more).',bh:'गरीब परिवारों के बुज़ुर्गों को मासिक पेंशन (केंद्र का हिस्सा ₹200 से ₹500; कई राज्य और जोड़ते हैं)।',d:'Age proof, BPL proof, bank account',w:'Gram Panchayat or municipal office',
+  r:p=>p.age!==''&&p.age>=60?(p.bpl?L('You are 60 or above in a ration-card household.','आप 60 वर्ष या अधिक के हैं और राशन कार्ड वाले परिवार में हैं।'):C('Needs BPL status; check with your state social-welfare office.','BPL स्थिति चाहिए; राज्य के समाज कल्याण कार्यालय से पूछें।')):N},
+ {n:'Widow Pension (NSAP)',nh:'विधवा पेंशन (NSAP)',i:'user',c:'social',b:'Monthly pension for widows aged 40 to 79 from poor households (central share ₹300; states add more).',bh:'गरीब परिवार की 40 से 79 वर्ष की विधवाओं को मासिक पेंशन (केंद्र का हिस्सा ₹300; राज्य और जोड़ते हैं)।',d:'Husband\'s death certificate, age proof, BPL proof, bank account',w:'Gram Panchayat or municipal office',
+  r:p=>p.widow&&ageOk(p,40,79)?(p.bpl?L('You are a widow aged 40 to 79 from a poor household.','आप 40 से 79 वर्ष की विधवा हैं और गरीब परिवार से हैं।'):C('Needs BPL status; check with your state office.','BPL स्थिति चाहिए; राज्य कार्यालय से पूछें।')):N},
+ {n:'Disability Pension (NSAP)',nh:'दिव्यांग पेंशन (NSAP)',i:'user',c:'social',b:'Monthly pension for people aged 18 to 79 with 80% or more disability from poor households (central share ₹300).',bh:'गरीब परिवार के 18 से 79 वर्ष के, 80% या अधिक दिव्यांगता वाले लोगों को मासिक पेंशन (केंद्र का हिस्सा ₹300)।',d:'Disability certificate or UDID, BPL proof, bank account',w:'Gram Panchayat or municipal office',
+  r:p=>p.disab&&ageOk(p,18,79)?(p.bpl?L('You have a disability and live in a poor household.','आप दिव्यांग हैं और गरीब परिवार से हैं।'):C('Needs 80% disability and BPL status; check locally.','80% दिव्यांगता और BPL स्थिति चाहिए; स्थानीय कार्यालय से पूछें।')):N},
+ {n:'ADIP (aids for persons with disability)',nh:'एडीआईपी: दिव्यांगों के लिए सहायक उपकरण',i:'heart',c:'social',b:'Free or subsidised wheelchairs, hearing aids, artificial limbs and other aids for people with disabilities.',bh:'दिव्यांगजनों को व्हीलचेयर, श्रवण यंत्र, कृत्रिम अंग आदि मुफ़्त या सब्सिडी पर।',d:'Disability certificate or UDID, income proof, Aadhaar',w:'ALIMCO camps or the district disability office',
+  r:p=>p.disab?L('You have a disability.','आप दिव्यांग हैं।'):N},
+ {n:'UDID (disability ID card)',nh:'दिव्यांग विशिष्ट पहचान पत्र (UDID)',i:'id',c:'social',b:'One national disability ID card that gets you certificates and benefits in one place.',bh:'एक राष्ट्रीय दिव्यांग पहचान पत्र, जिससे प्रमाणपत्र और लाभ एक जगह मिलते हैं।',d:'Medical documents, Aadhaar, photo',w:'swavlambancard.gov.in',
+  r:p=>p.disab?L('You have a disability.','आप दिव्यांग हैं।'):N},
+ {n:'Mission Shakti (One Stop Centre)',nh:'मिशन शक्ति (वन स्टॉप सेंटर)',i:'shield',c:'social',b:'Free counselling, police and legal help and shelter for women facing violence. Helpline 181.',bh:'हिंसा झेल रही महिलाओं के लिए मुफ़्त परामर्श, पुलिस और कानूनी मदद और आश्रय। हेल्पलाइन 181।',d:'None needed to ask for help',w:'Nearest One Stop Centre or call 181',
+  r:p=>p.gender==='female'?C('Available to any woman who needs help. You can call 181 any time.','किसी भी ज़रूरतमंद महिला के लिए। आप कभी भी 181 पर कॉल कर सकती हैं।'):N}
+];
+
+const FLAG_KEYS = ['land','bank','bpl','nohouse','nolpg','girl','preg','sc','obc','minority','disab','widow','shg','jobless'];
+const DEFAULT_PROFILE = {age:'',gender:'any',job:'vendor',area:'urban',land:false,bank:true,bpl:false,nohouse:false,nolpg:false,girl:false,preg:false,sc:false,obc:false,minority:false,disab:false,widow:false,shg:false,jobless:false};
+function normaliseProfile(p) {
+  const o = Object.assign({}, DEFAULT_PROFILE, p || {});
+  o.age = (o.age === '' || o.age == null || isNaN(+o.age)) ? '' : Math.max(0, Math.min(110, +o.age));
+  FLAG_KEYS.forEach(k => { o[k] = !!o[k]; });
+  if (!['male','female','any'].includes(o.gender)) o.gender = 'any';
+  if (!['rural','urban'].includes(o.area)) o.area = 'urban';
+  if (!['vendor','shop','artisan','farmer','labour','home','student','other'].includes(o.job)) o.job = 'other';
+  return o;
+}
+function match(profile) {
+  const p = normaliseProfile(profile);
+  return SCHEMES.map(s => ({ s, r: s.r(p) })).filter(x => x.r[0] > 0).sort((a, b) => b.r[0] - a.r[0]);
+}
+return { SCHEMES, CATS, match, normaliseProfile, DEFAULT_PROFILE, FLAG_KEYS };
+})();
+
+
+/* Bolo interface translations. Keys are the exact English UI text; "{0}" marks a variable part.
+ * Hindi is complete. The other languages cover the main screens and fall back to English per string.
+ * The engine translates the page's text, placeholders and labels in place, so new text only needs a key here. */
+const BoloI18n = (function () {
+const hi = {
+ 'Skip':'छोड़ें','Get started':'शुरू करें','Voice language':'भाषा','Khata':'खाता','Schemes':'योजनाएँ','Impact':'प्रभाव','Cloud & sharing':'क्लाउड और शेयर',
+ 'Say what you sold and bought. Bolo writes it down, keeps the totals and shows you how your shop is doing.':'बताइए क्या बेचा और क्या खरीदा। बोलो लिख लेता है, जोड़ रखता है और दिखाता है कि आपकी दुकान कैसी चल रही है।',
+ 'Speak or type a sale':'बोलकर या लिखकर बिक्री बताइए','Say it like this':'ऐसे बोलिए','Entries':'प्रविष्टियाँ','Performance':'कारोबार','Where the money comes from':'कमाई कहाँ से आती है','Insights':'सुझाव',
+ 'Today':'आज','Sales':'बिक्री','Expenses':'खर्च','Profit':'मुनाफ़ा','Profit today':'आज का मुनाफ़ा','Sold':'बिका','Spent':'खर्च','Sale':'बिक्री','Both':'दोनों','Per kilo':'प्रति किलो','In words':'शब्दों में','Hindi':'हिन्दी',
+ 'Add to khata':'खाते में जोड़ें','Try an example':'उदाहरण आज़माएँ','Earlier days':'पिछले दिन','Remove samples':'नमूना हटाएँ','Search items, e.g. aloo':'सामान खोजें, जैसे आलू','All':'सभी','Bars':'बार','Trend':'रुझान',
+ 'Avg profit / day':'औसत मुनाफ़ा / दिन','Best day':'सबसे अच्छा दिन','Total / month':'कुल / महीना','You keep':'आप रखते हैं','of what you sell':'आपकी बिक्री का',
+ 'Of every ₹100 you sell':'हर ₹100 की बिक्री में','Spent {0}':'खर्च {0}','Profit {0}':'मुनाफ़ा {0}','Nothing sold in this period yet.':'इस अवधि में अभी कुछ नहीं बिका।',
+ 'Sales are up {0}% compared with the previous 7 days.':'पिछले 7 दिनों की तुलना में बिक्री {0}% बढ़ी है।','Sales are down {0}% compared with the previous 7 days.':'पिछले 7 दिनों की तुलना में बिक्री {0}% घटी है।',
+ 'Your best day was {0}, with {1} profit.':'आपका सबसे अच्छा दिन {0} रहा, मुनाफ़ा {1}।','You keep about ₹{0} of every ₹100 you sell.':'हर ₹100 की बिक्री में आपके पास लगभग ₹{0} बचते हैं।',
+ '{0} brings in {1}% of your sales.':'{0} से आपकी बिक्री का {1}% आता है।','No entries today yet. Tap the mic and say your first sale.':'आज अभी कोई प्रविष्टि नहीं। माइक दबाएँ और पहली बिक्री बोलें।',
+ 'Today is running at a loss. Check what you paid for stock.':'आज घाटा चल रहा है। माल पर कितना खर्च किया, देखें।','Insights appear once you have a few days of entries.':'कुछ दिन की प्रविष्टियाँ होने पर सुझाव दिखेंगे।',
+ 'Tell Bolo about yourself in your own words. It finds government schemes you may qualify for, with documents and where to apply.':'बोलो को अपने बारे में अपने शब्दों में बताइए। वह सरकारी योजनाएँ खोजता है जिनके लिए आप पात्र हो सकते हैं, साथ में दस्तावेज़ और आवेदन की जगह।',
+ 'About you':'आपके बारे में','About yourself':'अपने बारे में','About your household':'आपके परिवार के बारे में','What do you do?':'आप क्या काम करते हैं?','Age':'उम्र','Gender':'लिंग','Lives in':'रहते हैं','Any':'कोई भी','Woman':'महिला','Man':'पुरुष','Village':'गाँव','Town / city':'शहर / कस्बा',
+ 'Street vendor':'ठेला / फेरी वाला','Shop owner':'दुकानदार','Artisan':'कारीगर','Farmer':'किसान','Labourer':'मज़दूर','Homemaker':'गृहिणी','Student':'विद्यार्थी','Other':'अन्य',
+ 'I have a bank account':'मेरा बैंक खाता है','I own farmland':'मेरे पास खेत है','Ration card / BPL':'राशन कार्ड / BPL','No pucca house':'पक्का घर नहीं','No LPG gas':'गैस कनेक्शन नहीं','Daughter under 10':'10 साल से छोटी बेटी','Expecting first child':'पहले बच्चे की उम्मीद',
+ 'SC / ST family':'अनुसूचित जाति / जनजाति परिवार','OBC family':'ओबीसी परिवार','Minority community':'अल्पसंख्यक समुदाय','Person with disability':'दिव्यांग व्यक्ति','Widow':'विधवा','In a self-help group':'स्वयं सहायता समूह में','Looking for work':'काम की तलाश में',
+ 'Fill the form from what I said':'मेरी बात से फ़ॉर्म भरें','Speak about yourself':'अपने बारे में बोलिए','Find schemes you qualify for':'अपने लिए योजनाएँ खोजें','Search schemes':'योजनाएँ खोजें','Search schemes, e.g. loan, pension, health':'योजना खोजें, जैसे कर्ज़, पेंशन, स्वास्थ्य',
+ 'For me':'मेरे लिए','Likely':'संभावित','Check':'जाँचें','Not a match':'मेल नहीं','Based on your answers this one does not fit. Change your answers on the left if something is wrong.':'आपके जवाबों के हिसाब से यह योजना मेल नहीं खाती। कुछ गलत हो तो बाईं ओर जवाब बदलें।','Why':'क्यों','Documents':'दस्तावेज़','Apply at':'आवेदन कहाँ','Why, documents, where to apply':'क्यों, दस्तावेज़, कहाँ आवेदन करें',
+ 'Schemes for you':'आपके लिए योजनाएँ','Worth checking':'जाँचने लायक','No matches yet':'अभी कोई मेल नहीं','{0} scheme for you':'आपके लिए {0} योजना','{0} schemes for you':'आपके लिए {0} योजनाएँ','All {0} schemes':'सभी {0} योजनाएँ',
+ '{0} likely':'{0} संभावित','{0} to check':'{0} जाँचें','{0} not a match':'{0} मेल नहीं','Show {0} more to check':'{0} और जाँचने के लिए दिखाएँ','Show only likely':'सिर्फ़ संभावित दिखाएँ',
+ 'Choose what you do on the left.':'बाईं ओर चुनिए कि आप क्या करते हैं।','No scheme matches that search.':'इस खोज से कोई योजना नहीं मिली।','Money & business':'पैसा और कारोबार','Farming':'खेती','Health':'स्वास्थ्य','Home & energy':'घर और ऊर्जा','Education':'शिक्षा','Skills & jobs':'हुनर और रोज़गार','Insurance & pension':'बीमा और पेंशन','Food & support':'राशन और सहारा',
+ 'Indicative only. Rules and amounts change. Confirm at your nearest Common Service Centre (CSC), bank or the official portal before applying.':'यह सिर्फ़ संकेत है। नियम और राशि बदलते रहते हैं। आवेदन से पहले नज़दीकी CSC, बैंक या आधिकारिक पोर्टल पर पुष्टि करें।',
+ 'Central schemes are listed. Your state may add its own; ask the block or municipal office.':'यहाँ केंद्र सरकार की योजनाएँ हैं। आपका राज्य अपनी योजनाएँ भी चला सकता है; ब्लॉक या नगर कार्यालय से पूछें।',
+ 'Scheme details are a guide. Confirm at a Common Service Centre or your bank before applying.':'योजना की जानकारी सिर्फ़ मार्गदर्शन है। आवेदन से पहले CSC या बैंक में पुष्टि करें।',
+ 'Field-test results':'फ़ील्ड परीक्षण के नतीजे','Proof that it works: accuracy from real field tests, and how it earns.':'सबूत कि यह काम करता है: असली परीक्षण से सटीकता, और यह कैसे कमाता है।','Real entries':'असली प्रविष्टियाँ','Checked by you':'आपने जाँचे','Days recorded':'दर्ज दिन','accuracy':'सटीकता','no checks yet':'अभी जाँच नहीं',
+ 'How it earns':'कमाई कैसे होती है','Vendors in pilot':'पायलट में विक्रेता','Paying vendors':'भुगतान करने वाले विक्रेता','Subscriptions / month':'सदस्यता / महीना','Loan fees / month':'कर्ज़ शुल्क / महीना','Six-week plan':'छह हफ़्ते की योजना','Developer API':'डेवलपर API','Performance ':'कारोबार',
+ 'How to use Bolo':'बोलो कैसे इस्तेमाल करें','Speak or type a sale ':'बोलकर या लिखकर बिक्री बताइए','Bolo writes it down':'बोलो लिख लेता है','Watch your profit':'अपना मुनाफ़ा देखें','Show a lender your income':'कर्ज़ देने वाले को अपनी आय दिखाएँ','Good to know':'जानने लायक',
+ 'Tap the mic and say, "5 kilo aloo becha 200 mein". Choose your language from the menu at the top right. You can also type and press Enter.':'माइक दबाकर बोलिए, "5 किलो आलू बेचा 200 में"। ऊपर दाईं ओर के मेनू से अपनी भाषा चुनें। आप टाइप करके Enter भी दबा सकते हैं।',
+ 'It picks out the item, quantity, amount, and whether it was a sale or a purchase. Say several things at once. If it got one wrong, tap ✗ so the accuracy score stays honest.':'यह सामान, मात्रा, रकम और बिक्री या खरीद पहचान लेता है। एक साथ कई बातें बोल सकते हैं। कुछ गलत हो तो ✗ दबाएँ ताकि सटीकता का स्कोर सही रहे।',
+ 'Today\'s sales, spending and profit update instantly. Switch the chart between bars and trend, and between 7, 14 and 30 days. Tap the speaker to hear the summary aloud.':'आज की बिक्री, खर्च और मुनाफ़ा तुरंत बदलते हैं। चार्ट को बार और रुझान, और 7, 14 या 30 दिन में बदलें। सारांश सुनने के लिए स्पीकर दबाएँ।',
+ 'Open Schemes and describe yourself in a sentence, or tap the options. You get a list of likely matches with the documents you need and where to apply.':'योजनाएँ खोलें और एक वाक्य में अपने बारे में बताएँ, या विकल्प दबाएँ। आपको संभावित योजनाओं की सूची मिलेगी, साथ में ज़रूरी दस्तावेज़ और आवेदन की जगह।',
+ 'Open "Income statement for a lender" to copy it, or turn on cloud backup to share a read-only link and restore your khata on another phone.':'"कर्ज़ देने वाले के लिए आय विवरण" खोलकर कॉपी करें, या क्लाउड बैकअप चालू करके सिर्फ़-पढ़ने वाली लिंक शेयर करें और दूसरे फ़ोन पर खाता वापस पाएँ।',
+ 'Voice works in Chrome, Edge and Safari. If the microphone is blocked, allow it in the browser\'s site settings. Typing always works.':'आवाज़ Chrome, Edge और Safari में चलती है। माइक बंद हो तो ब्राउज़र की साइट सेटिंग में अनुमति दें। टाइप करना हमेशा चलता है।',
+ 'Tap the mic and speak, or type and press Enter.':'माइक दबाकर बोलिए, या टाइप करके Enter दबाइए।','Tap any line to try it. Bolo understands Hindi, English and mixed Hinglish.':'कोई भी पंक्ति दबाकर आज़माएँ। बोलो हिन्दी, अंग्रेज़ी और मिली-जुली हिंग्लिश समझता है।',
+ 'Tap ✓ when Bolo understood an entry and ✗ when it got it wrong. Your accuracy score comes from these.':'जब बोलो सही समझे तो ✓ दबाएँ, गलत समझे तो ✗। आपका सटीकता स्कोर इन्हीं से बनता है।',
+ 'Your data stays on this device unless you turn on cloud backup.':'आपका डेटा इसी फ़ोन में रहता है, जब तक आप क्लाउड बैकअप चालू न करें।','The first screen shows sample data so you can explore. Tap "Remove samples" when you start for real.':'पहली स्क्रीन पर नमूना डेटा है ताकि आप देख सकें। असली शुरुआत पर "नमूना हटाएँ" दबाएँ।',
+ 'Replay the tour':'टूर फिर देखें','Replay tour':'टूर फिर देखें','Replay welcome':'स्वागत फिर देखें','Guided tour':'गाइडेड टूर','Cloud backup and sharing':'क्लाउड बैकअप और शेयर','Back up automatically':'अपने-आप बैकअप','Back up now':'अभी बैकअप लें','Restore':'वापस पाएँ','Restore on this device':'इस फ़ोन पर वापस पाएँ','Copy code':'कोड कॉपी करें','Share link':'शेयर लिंक','Your Bolo code':'आपका बोलो कोड','Server':'सर्वर','Backup storage':'बैकअप स्टोरेज','Income statement for a lender':'कर्ज़ देने वाले के लिए आय विवरण','Copy statement':'विवरण कॉपी करें','Copy CSV':'CSV कॉपी करें','Close':'बंद करें','Next':'आगे','Back':'पीछे','Done':'पूरा',
+ 'This code is the key to your backup. Keep it private. Use it to restore on another phone.':'यह कोड आपके बैकअप की चाबी है। इसे निजी रखें। दूसरे फ़ोन पर वापस पाने में इस्तेमाल करें।','Bolo code to restore':'वापस पाने के लिए बोलो कोड','Paste a Bolo code':'बोलो कोड चिपकाएँ',
+ 'Tap the mic and speak':'माइक दबाकर बोलिए','Say what you sold or bought, in your own language. You can also type it and press Enter.':'जो बेचा या खरीदा, अपनी भाषा में बोलिए। आप टाइप करके Enter भी दबा सकते हैं।','Your profit, instantly':'आपका मुनाफ़ा, तुरंत','Today’s sales, spending and profit update as you add entries. Tap the speaker to hear them.':'प्रविष्टि जोड़ते ही आज की बिक्री, खर्च और मुनाफ़ा बदल जाते हैं। सुनने के लिए स्पीकर दबाएँ।',
+ 'See it your way':'अपने तरीके से देखें','Switch between bars and a trend line, and between 7, 14 and 30 days.':'बार और रुझान रेखा के बीच, और 7, 14 और 30 दिन के बीच बदलें।','Find government schemes':'सरकारी योजनाएँ खोजें','Describe yourself and Bolo lists schemes you may qualify for, with documents and where to apply.':'अपने बारे में बताइए, बोलो उन योजनाओं की सूची देता है जिनके आप पात्र हो सकते हैं, दस्तावेज़ और आवेदन की जगह के साथ।','Help is always here':'मदद हमेशा यहाँ है','Open this any time for examples and tips. Cloud backup and lender links live right next to it.':'उदाहरण और सुझाव के लिए कभी भी इसे खोलें। क्लाउड बैकअप और लिंक इसके बगल में ही हैं।',
+ 'Say or type something first.':'पहले कुछ बोलिए या लिखिए।','Listening…':'सुन रहा हूँ…','Voice input needs Chrome, Edge or Safari. Type your sentence instead.':'आवाज़ के लिए Chrome, Edge या Safari चाहिए। अपना वाक्य टाइप करें।','Microphone access is blocked. Allow it in your browser settings, or type instead.':'माइक की अनुमति बंद है। ब्राउज़र सेटिंग में अनुमति दें, या टाइप करें।',
+ 'No amount found. Try: "5 kilo aloo becha 200 mein".':'रकम नहीं मिली। ऐसे बोलें: "5 किलो आलू बेचा 200 में"।','Could not pick anything out. Use the buttons below.':'कुछ समझ नहीं आया। नीचे के बटन इस्तेमाल करें।','Filled: {0}. Correct anything wrong below.':'भरा गया: {0}। कुछ गलत हो तो नीचे सुधारें।','Added: {0}':'जोड़ा गया: {0}',
+ 'Backing up…':'बैकअप हो रहा है…','Backup failed.':'बैकअप नहीं हुआ।','Backed up {0} entries.':'{0} प्रविष्टियों का बैकअप हो गया।','Could not reach the server. Your data is safe on this device.':'सर्वर से संपर्क नहीं हुआ। आपका डेटा इस फ़ोन में सुरक्षित है।','That does not look like a Bolo code.':'यह बोलो कोड जैसा नहीं लगता।','Restoring…':'वापस ला रहा हूँ…','Restored {0} entries to this device.':'{0} प्रविष्टियाँ इस फ़ोन पर वापस आ गईं।','Cloud backup is not enabled on this server yet.':'इस सर्वर पर क्लाउड बैकअप अभी चालू नहीं है।','Add a real entry first. Sample data is never shared.':'पहले एक असली प्रविष्टि जोड़ें। नमूना डेटा कभी शेयर नहीं होता।','Creating link…':'लिंक बन रही है…','Code copied.':'कोड कॉपी हो गया।',
+ 'Today · {0}':'आज · {0}','Built for street vendors and small shopkeepers across India.':'भारत भर के ठेला-फेरी वालों और छोटे दुकानदारों के लिए बना।','Monday':'सोमवार','Tuesday':'मंगलवार','Wednesday':'बुधवार','Thursday':'गुरुवार','Friday':'शुक्रवार','Saturday':'शनिवार','Sunday':'रविवार',
+ 'Mon':'सोम','Tue':'मंगल','Wed':'बुध','Thu':'गुरु','Fri':'शुक्र','Sat':'शनि','Sun':'रवि'
+};
+const core = (o) => o;
+const mr = core({'Khata':'खाते','Schemes':'योजना','Impact':'परिणाम','Voice language':'भाषा','Today':'आज','Sales':'विक्री','Expenses':'खर्च','Profit':'नफा','Profit today':'आजचा नफा','Sold':'विकले','Spent':'खर्च','Add to khata':'खात्यात जोडा','Skip':'वगळा','Get started':'सुरू करा','Next':'पुढे','Back':'मागे','Close':'बंद करा','Restore':'परत मिळवा','Back up now':'आता बॅकअप घ्या','Find schemes you qualify for':'तुमच्यासाठी योजना शोधा','Age':'वय','Gender':'लिंग','Woman':'महिला','Man':'पुरुष','Any':'कोणतेही','Village':'गाव','Town / city':'शहर','Street vendor':'फेरीवाला','Shop owner':'दुकानदार','Artisan':'कारागीर','Farmer':'शेतकरी','Labourer':'मजूर','Homemaker':'गृहिणी','Student':'विद्यार्थी','Other':'इतर','Likely':'शक्य','Check':'तपासा','Documents':'कागदपत्रे','Apply at':'अर्ज कुठे','All':'सर्व','Entries':'नोंदी','Insights':'सूचना','How to use Bolo':'बोलो कसे वापरावे','Speak or type a sale':'बोला किंवा विक्री लिहा'});
+const gu = core({'Khata':'ખાતું','Schemes':'યોજનાઓ','Impact':'અસર','Voice language':'ભાષા','Today':'આજે','Sales':'વેચાણ','Expenses':'ખર્ચ','Profit':'નફો','Profit today':'આજનો નફો','Sold':'વેચ્યું','Spent':'ખર્ચ્યું','Add to khata':'ખાતામાં ઉમેરો','Skip':'છોડો','Get started':'શરૂ કરો','Next':'આગળ','Back':'પાછળ','Close':'બંધ કરો','Restore':'પાછું મેળવો','Back up now':'હમણાં બેકઅપ લો','Find schemes you qualify for':'તમારા માટેની યોજનાઓ શોધો','Age':'ઉંમર','Gender':'જાતિ','Woman':'મહિલા','Man':'પુરુષ','Any':'કોઈપણ','Village':'ગામ','Town / city':'શહેર','Street vendor':'ફેરિયો','Shop owner':'દુકાનદાર','Artisan':'કારીગર','Farmer':'ખેડૂત','Labourer':'મજૂર','Homemaker':'ગૃહિણી','Student':'વિદ્યાર્થી','Other':'અન્ય','Likely':'શક્ય','Check':'તપાસો','Documents':'દસ્તાવેજો','Apply at':'ક્યાં અરજી કરવી','All':'બધા','Entries':'નોંધો','Insights':'સૂચનો','How to use Bolo':'બોલો કેવી રીતે વાપરવું','Speak or type a sale':'બોલો અથવા વેચાણ લખો'});
+const bn = core({'Khata':'খাতা','Schemes':'প্রকল্প','Impact':'প্রভাব','Voice language':'ভাষা','Today':'আজ','Sales':'বিক্রি','Expenses':'খরচ','Profit':'লাভ','Profit today':'আজকের লাভ','Sold':'বিক্রি','Spent':'খরচ','Add to khata':'খাতায় যোগ করুন','Skip':'বাদ দিন','Get started':'শুরু করুন','Next':'পরবর্তী','Back':'পেছনে','Close':'বন্ধ করুন','Restore':'ফিরিয়ে আনুন','Back up now':'এখনই ব্যাকআপ নিন','Find schemes you qualify for':'আপনার উপযোগী প্রকল্প খুঁজুন','Age':'বয়স','Gender':'লিঙ্গ','Woman':'মহিলা','Man':'পুরুষ','Any':'যেকোনো','Village':'গ্রাম','Town / city':'শহর','Street vendor':'ফেরিওয়ালা','Shop owner':'দোকানদার','Artisan':'কারিগর','Farmer':'কৃষক','Labourer':'শ্রমিক','Homemaker':'গৃহিণী','Student':'ছাত্র','Other':'অন্যান্য','Likely':'সম্ভাব্য','Check':'যাচাই করুন','Documents':'কাগজপত্র','Apply at':'কোথায় আবেদন','All':'সব','Entries':'এন্ট্রি','Insights':'পরামর্শ','How to use Bolo':'বলো কীভাবে ব্যবহার করবেন','Speak or type a sale':'বলুন বা বিক্রি লিখুন'});
+const ta = core({'Khata':'கணக்கு','Schemes':'திட்டங்கள்','Impact':'தாக்கம்','Voice language':'மொழி','Today':'இன்று','Sales':'விற்பனை','Expenses':'செலவு','Profit':'லாபம்','Profit today':'இன்றைய லாபம்','Sold':'விற்றது','Spent':'செலவு','Add to khata':'கணக்கில் சேர்','Skip':'தவிர்','Get started':'தொடங்கு','Next':'அடுத்து','Back':'பின்','Close':'மூடு','Restore':'மீட்டெடு','Back up now':'இப்போது காப்புப்பிரதி','Find schemes you qualify for':'உங்களுக்கான திட்டங்களைக் கண்டறி','Age':'வயது','Gender':'பாலினம்','Woman':'பெண்','Man':'ஆண்','Any':'ஏதேனும்','Village':'கிராமம்','Town / city':'நகரம்','Street vendor':'தெருவோர வியாபாரி','Shop owner':'கடைக்காரர்','Artisan':'கைவினைஞர்','Farmer':'விவசாயி','Labourer':'தொழிலாளி','Homemaker':'இல்லத்தரசி','Student':'மாணவர்','Other':'மற்றவை','Likely':'வாய்ப்பு','Check':'சரிபார்','Documents':'ஆவணங்கள்','Apply at':'எங்கே விண்ணப்பிப்பது','All':'அனைத்தும்','Entries':'பதிவுகள்','Insights':'நுண்ணறிவு','How to use Bolo':'போலோவை எப்படிப் பயன்படுத்துவது','Speak or type a sale':'பேசுங்கள் அல்லது விற்பனையை எழுதுங்கள்'});
+const te = core({'Khata':'ఖాతా','Schemes':'పథకాలు','Impact':'ప్రభావం','Voice language':'భాష','Today':'ఈ రోజు','Sales':'అమ్మకాలు','Expenses':'ఖర్చులు','Profit':'లాభం','Profit today':'ఈ రోజు లాభం','Sold':'అమ్మారు','Spent':'ఖర్చు','Add to khata':'ఖాతాలో చేర్చండి','Skip':'దాటవేయి','Get started':'ప్రారంభించండి','Next':'తదుపరి','Back':'వెనుకకు','Close':'మూసివేయి','Restore':'పునరుద్ధరించు','Back up now':'ఇప్పుడే బ్యాకప్ చేయండి','Find schemes you qualify for':'మీకు అర్హమైన పథకాలు కనుగొనండి','Age':'వయసు','Gender':'లింగం','Woman':'మహిళ','Man':'పురుషుడు','Any':'ఏదైనా','Village':'గ్రామం','Town / city':'పట్టణం','Street vendor':'వీధి వ్యాపారి','Shop owner':'దుకాణదారు','Artisan':'చేతివృత్తి','Farmer':'రైతు','Labourer':'కూలీ','Homemaker':'గృహిణి','Student':'విద్యార్థి','Other':'ఇతర','Likely':'అవకాశం','Check':'తనిఖీ','Documents':'పత్రాలు','Apply at':'ఎక్కడ దరఖాస్తు','All':'అన్నీ','Entries':'నమోదులు','Insights':'సూచనలు','How to use Bolo':'బోలో ఎలా వాడాలి','Speak or type a sale':'చెప్పండి లేదా అమ్మకం రాయండి'});
+const kn = core({'Khata':'ಖಾತೆ','Schemes':'ಯೋಜನೆಗಳು','Impact':'ಪರಿಣಾಮ','Voice language':'ಭಾಷೆ','Today':'ಇಂದು','Sales':'ಮಾರಾಟ','Expenses':'ಖರ್ಚು','Profit':'ಲಾಭ','Profit today':'ಇಂದಿನ ಲಾಭ','Sold':'ಮಾರಾಟ','Spent':'ಖರ್ಚು','Add to khata':'ಖಾತೆಗೆ ಸೇರಿಸಿ','Skip':'ಬಿಟ್ಟುಬಿಡಿ','Get started':'ಪ್ರಾರಂಭಿಸಿ','Next':'ಮುಂದೆ','Back':'ಹಿಂದೆ','Close':'ಮುಚ್ಚಿ','Restore':'ಮರುಪಡೆಯಿರಿ','Back up now':'ಈಗ ಬ್ಯಾಕಪ್ ಮಾಡಿ','Find schemes you qualify for':'ನಿಮಗೆ ಅರ್ಹ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ','Age':'ವಯಸ್ಸು','Gender':'ಲಿಂಗ','Woman':'ಮಹಿಳೆ','Man':'ಪುರುಷ','Any':'ಯಾವುದೇ','Village':'ಹಳ್ಳಿ','Town / city':'ಪಟ್ಟಣ','Street vendor':'ಬೀದಿ ವ್ಯಾಪಾರಿ','Shop owner':'ಅಂಗಡಿ ಮಾಲೀಕ','Artisan':'ಕುಶಲಕರ್ಮಿ','Farmer':'ರೈತ','Labourer':'ಕೂಲಿ','Homemaker':'ಗೃಹಿಣಿ','Student':'ವಿದ್ಯಾರ್ಥಿ','Other':'ಇತರೆ','Likely':'ಸಾಧ್ಯತೆ','Check':'ಪರಿಶೀಲಿಸಿ','Documents':'ದಾಖಲೆಗಳು','Apply at':'ಎಲ್ಲಿ ಅರ್ಜಿ','All':'ಎಲ್ಲಾ','Entries':'ದಾಖಲೆಗಳು','Insights':'ಸಲಹೆಗಳು','How to use Bolo':'ಬೋಲೋ ಬಳಸುವುದು ಹೇಗೆ','Speak or type a sale':'ಮಾತನಾಡಿ ಅಥವಾ ಮಾರಾಟ ಬರೆಯಿರಿ'});
+const ml = core({'Khata':'കണക്ക്','Schemes':'പദ്ധതികൾ','Impact':'സ്വാധീനം','Voice language':'ഭാഷ','Today':'ഇന്ന്','Sales':'വിൽപ്പന','Expenses':'ചെലവ്','Profit':'ലാഭം','Profit today':'ഇന്നത്തെ ലാഭം','Sold':'വിറ്റു','Spent':'ചെലവ്','Add to khata':'കണക്കിൽ ചേർക്കുക','Skip':'ഒഴിവാക്കുക','Get started':'തുടങ്ങുക','Next':'അടുത്തത്','Back':'തിരികെ','Close':'അടയ്ക്കുക','Restore':'വീണ്ടെടുക്കുക','Back up now':'ഇപ്പോൾ ബാക്കപ്പ് ചെയ്യുക','Find schemes you qualify for':'നിങ്ങൾക്ക് അർഹമായ പദ്ധതികൾ കണ്ടെത്തുക','Age':'പ്രായം','Gender':'ലിംഗം','Woman':'സ്ത്രീ','Man':'പുരുഷൻ','Any':'ഏതും','Village':'ഗ്രാമം','Town / city':'നഗരം','Street vendor':'തെരുവ് കച്ചവടക്കാരൻ','Shop owner':'കടയുടമ','Artisan':'കരകൗശലക്കാരൻ','Farmer':'കർഷകൻ','Labourer':'തൊഴിലാളി','Homemaker':'വീട്ടമ്മ','Student':'വിദ്യാർത്ഥി','Other':'മറ്റുള്ളവ','Likely':'സാധ്യത','Check':'പരിശോധിക്കുക','Documents':'രേഖകൾ','Apply at':'എവിടെ അപേക്ഷിക്കണം','All':'എല്ലാം','Entries':'രേഖപ്പെടുത്തലുകൾ','Insights':'നിർദ്ദേശങ്ങൾ','How to use Bolo':'ബോലോ എങ്ങനെ ഉപയോഗിക്കാം','Speak or type a sale':'സംസാരിക്കുക അല്ലെങ്കിൽ വിൽപ്പന എഴുതുക'});
+const pa = core({'Khata':'ਖਾਤਾ','Schemes':'ਯੋਜਨਾਵਾਂ','Impact':'ਪ੍ਰਭਾਵ','Voice language':'ਭਾਸ਼ਾ','Today':'ਅੱਜ','Sales':'ਵਿਕਰੀ','Expenses':'ਖਰਚ','Profit':'ਮੁਨਾਫ਼ਾ','Profit today':'ਅੱਜ ਦਾ ਮੁਨਾਫ਼ਾ','Sold':'ਵੇਚਿਆ','Spent':'ਖਰਚ','Add to khata':'ਖਾਤੇ ਵਿੱਚ ਜੋੜੋ','Skip':'ਛੱਡੋ','Get started':'ਸ਼ੁਰੂ ਕਰੋ','Next':'ਅੱਗੇ','Back':'ਪਿੱਛੇ','Close':'ਬੰਦ ਕਰੋ','Restore':'ਵਾਪਸ ਲਓ','Back up now':'ਹੁਣ ਬੈਕਅੱਪ ਲਓ','Find schemes you qualify for':'ਤੁਹਾਡੇ ਲਈ ਯੋਜਨਾਵਾਂ ਲੱਭੋ','Age':'ਉਮਰ','Gender':'ਲਿੰਗ','Woman':'ਔਰਤ','Man':'ਆਦਮੀ','Any':'ਕੋਈ ਵੀ','Village':'ਪਿੰਡ','Town / city':'ਸ਼ਹਿਰ','Street vendor':'ਰੇਹੜੀ ਵਾਲਾ','Shop owner':'ਦੁਕਾਨਦਾਰ','Artisan':'ਕਾਰੀਗਰ','Farmer':'ਕਿਸਾਨ','Labourer':'ਮਜ਼ਦੂਰ','Homemaker':'ਘਰੇਲੂ ਔਰਤ','Student':'ਵਿਦਿਆਰਥੀ','Other':'ਹੋਰ','Likely':'ਸੰਭਵ','Check':'ਜਾਂਚੋ','Documents':'ਦਸਤਾਵੇਜ਼','Apply at':'ਕਿੱਥੇ ਅਰਜ਼ੀ ਦੇਣੀ','All':'ਸਾਰੇ','Entries':'ਐਂਟਰੀਆਂ','Insights':'ਸੁਝਾਅ','How to use Bolo':'ਬੋਲੋ ਕਿਵੇਂ ਵਰਤੀਏ','Speak or type a sale':'ਬੋਲੋ ਜਾਂ ਵਿਕਰੀ ਲਿਖੋ'});
+
+const D = { hi, mr, gu, bn, ta, te, kn, ml, pa };
+const OPTIONAL = ['placeholder', 'aria-label', 'title'];
+let code = 'en', pats = [];
+function esc(s) { return s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'); }
+function compile() {
+  pats = [];
+  const d = D[code]; if (!d) return;
+  Object.keys(d).forEach(k => {
+    if (k.indexOf('{0}') < 0) return;
+    const parts = k.split(/\{\d+\}/), idx = (k.match(/\{\d+\}/g) || []).map(x => +x.slice(1, -1));
+    pats.push({ lit: parts.join('').length, re: new RegExp('^' + parts.map(esc).join('(.+?)') + '$'), idx, v: d[k] });
+  });
+  pats.sort((a, b) => b.lit - a.lit);
+}
+function tr(s) {
+  if (code === 'en' || !s) return s;
+  const d = D[code]; if (!d) return s;
+  if (Object.prototype.hasOwnProperty.call(d, s)) return d[s];
+  for (const p of pats) {
+    const m = s.match(p.re);
+    if (m) return p.v.replace(/\{(\d+)\}/g, (_, n) => { const j = p.idx.indexOf(+n); return j >= 0 ? m[j + 1] : ''; });
+  }
+  return s;
+}
+function node(n) {
+  if (n.__o === undefined || (n.__t !== undefined && n.nodeValue !== n.__t)) n.__o = n.nodeValue;
+  const raw = n.__o, t = raw.trim();
+  if (!t) return;
+  const out = raw.replace(t, tr(t));
+  if (out !== n.nodeValue) n.nodeValue = out;
+  n.__t = n.nodeValue;
+}
+function attrs(el) {
+  OPTIONAL.forEach(a => {
+    if (!el.hasAttribute(a)) return;
+    const k = '__o_' + a, v = el.getAttribute(a);
+    if (el[k] === undefined || (el[k + 't'] !== undefined && v !== el[k + 't'])) el[k] = v;
+    const out = tr(el[k]);
+    if (out !== v) el.setAttribute(a, out);
+    el[k + 't'] = out;
+  });
+}
+function apply(root) {
+  root = root || document.body;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  let n; const nodes = [];
+  while ((n = w.nextNode())) { const p = n.parentNode && n.parentNode.tagName; if (p !== 'SCRIPT' && p !== 'STYLE' && !(n.parentNode.closest && n.parentNode.closest('[data-notr]'))) nodes.push(n); }
+  nodes.forEach(node);
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(attrs);
+}
+let mo = null, queued = false;
+function watch() {
+  if (mo) return;
+  mo = new MutationObserver(() => {
+    if (queued || code === 'en') return; queued = true;
+    Promise.resolve().then(() => { queued = false; mo.disconnect(); apply(); mo.observe(document.body, cfg); });
+  });
+  const cfg = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: OPTIONAL };
+  mo.observe(document.body, cfg);
+}
+function set(l) {
+  code = (l || 'en').split('-')[0]; if (!D[code]) code = 'en';
+  document.documentElement.lang = code; compile();
+  if (mo) mo.disconnect(); mo = null; apply(); watch();
+}
+return { set, tr, apply, get code() { return code; }, has: c => !!D[c], full: c => c === 'hi' || c === 'en' };
+})();
+
+</script>
+<script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -460,38 +1113,62 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const inr=n=>'₹'+new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(Math.round(n));
 const ic=(n,c)=>`<svg class="ic ${c||''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const dayKey=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10);};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LANGS=[['hi-IN','Hindi · हिन्दी'],['en-IN','English'],['mr-IN','Marathi · मराठी'],['gu-IN','Gujarati · ગુજરાતી'],['bn-IN','Bengali · বাংলা'],['ta-IN','Tamil · தமிழ்'],['te-IN','Telugu · తెలుగు'],['kn-IN','Kannada · ಕನ್ನಡ'],['ml-IN','Malayalam · മലയാളം'],['pa-IN','Punjabi · ਪੰਜਾਬੀ']];
 
 let S={entries:[],lang:'hi-IN',seeded:false,pilot:20,vend:200,price:79,loan:5,comm:300,
-  prof:{age:'',gender:'any',job:'vendor',area:'urban',land:false,bank:true,bpl:false,nohouse:false,nolpg:false,girl:false,preg:false}};
-let UI={earlier:false,moreSchemes:false};
-function save(){try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}}
+  cloud:{code:'',auto:false,last:'',shareId:''},
+  prof:Object.assign({},BoloSchemes.DEFAULT_PROFILE)};
+let UI={earlier:false,moreSchemes:false,chartView:'bars',range:7,filter:'all',q:'',schemeMode:'me',cat:'all',sq:''};
+let API={ok:false,storage:'none',checked:false};
+let saveTimer=null;
+function save(){try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}scheduleBackup();}
 function load(){
-  try{const r=localStorage.getItem('bolo.v1');if(r){const o=JSON.parse(r);S=Object.assign(S,o);S.prof=Object.assign({},S.prof,o.prof||{});}}catch(e){}
-  if(!S.seeded){seed();S.seeded=true;save();}
+  try{const r=localStorage.getItem('bolo.v1');if(r){const o=JSON.parse(r);S=Object.assign(S,o);S.prof=Object.assign({},S.prof,o.prof||{});S.cloud=Object.assign({code:'',auto:false,last:'',shareId:''},o.cloud||{});}}catch(e){}
+  if(!S.seeded){seed();S.seeded=true;}
+  if(!S.cloud.code){S.cloud.code=genCode();}
+  try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}
 }
+function genCode(){const a=new Uint8Array(24);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*256)}).getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');}
 function seed(){
-  const items=[['aloo',5,'kg',[200,260,180,240,220,210,250]],['pyaz',3,'kg',[120,150,110,140,130,160,125]],['tamatar',4,'kg',[160,190,170,150,200,185,175]]];
-  const buys=[480,520,430,500,460,510,470];
-  for(let i=0;i<7;i++){
-    const d=new Date(Date.now()-i*864e5);const day=dayKey(d);
-    items.forEach(it=>S.entries.push({id:'s'+i+it[0],day,ts:d.getTime(),type:'sale',item:it[0],qty:it[1],unit:it[2],amount:it[3][i],sample:true,ok:null}));
-    S.entries.push({id:'s'+i+'buy',day,ts:d.getTime(),type:'expense',item:'maal',qty:null,unit:'',amount:buys[i],sample:true,ok:null});
+  const items=[['aloo',5,'kg',250],['pyaz',3,'kg',170],['tamatar',4,'kg',220]];
+  const rnd=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};
+  for(let i=0;i<30;i++){
+    const d=new Date(Date.now()-i*864e5);const day=dayKey(d);const we=[0,6].includes(d.getDay())?1.25:1;const grow=1+(29-i)*0.004;
+    items.forEach((it,k)=>S.entries.push({id:'s'+i+it[0],day,ts:d.getTime(),type:'sale',item:it[0],qty:it[1],unit:it[2],amount:Math.round(it[3]*(0.75+rnd(i,k)*0.55)*we*grow/10)*10,sample:true,ok:null}));
+    S.entries.push({id:'s'+i+'buy',day,ts:d.getTime(),type:'expense',item:'maal',qty:null,unit:'',amount:Math.round((370+rnd(i,9)*110)/10)*10,sample:true,ok:null});
   }
 }
 load();
+
+/* ---------- opening ---------- */
+function maybeTour(){let d=false;try{d=localStorage.getItem('bolo.tour')==='1';}catch(e){}if(!d)setTimeout(()=>tourStart(),1500);}
+function openApp(){
+  const el=$('#intro');if(!el||el.classList.contains('out'))return;
+  el.classList.add('out');document.body.classList.add('ready');
+  try{sessionStorage.setItem('bolo.intro','1');}catch(e){}
+  setTimeout(()=>el.remove(),900);maybeTour();
+}
+(function(){
+  let seen=false;try{seen=sessionStorage.getItem('bolo.intro')==='1';}catch(e){}
+  if(seen||reduce){$('#intro').remove();document.body.classList.add('ready');maybeTour();return;}
+  $('#go').addEventListener('click',openApp);$('#skip').addEventListener('click',openApp);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')openApp();});
+  setTimeout(openApp,6500);
+})();
+addEventListener('scroll',()=>$('#nav').classList.toggle('sc',scrollY>8),{passive:true});
 
 /* ---------- voice ---------- */
 function setStatus(el,msg,err){el.textContent=msg;el.classList.toggle('err',!!err);}
 function listen(btn,statusEl,onText){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){setStatus(statusEl,'Voice input needs Chrome or Edge. Type your sentence instead.',true);return;}
+  if(!SR){setStatus(statusEl,'Voice input needs Chrome, Edge or Safari. Type your sentence instead.',true);return;}
   try{
     const rec=new SR();rec.lang=S.lang;rec.interimResults=false;rec.maxAlternatives=1;
     rec.onstart=()=>{btn.classList.add('on');setStatus(statusEl,'Listening…');};
     rec.onresult=e=>onText(e.results[0][0].transcript);
     rec.onerror=e=>{const blocked=['not-allowed','service-not-allowed'].includes(e.error);
-      setStatus(statusEl,blocked?'The microphone is blocked in this preview. Type instead, or open the downloaded file in Chrome.':'Could not hear that ('+e.error+'). Try again or type it.',true);};
+      setStatus(statusEl,blocked?'Microphone access is blocked. Allow it in your browser settings, or type instead.':'Could not hear that ('+e.error+'). Try again or type it.',true);};
     rec.onend=()=>btn.classList.remove('on');
     rec.start();
   }catch(e){setStatus(statusEl,'The microphone is not available here. Type your sentence instead.',true);}
@@ -501,10 +1178,6 @@ function say(text){
 }
 
 /* ---------- khata ---------- */
-const ex=['5 kilo aloo becha 200 mein','2 kilo pyaz becha 80, 150 ka maal laya','आज 3 किलो टमाटर बेचा 120 रुपये में'];
-$('#examples').innerHTML=ex.map(t=>`<button class="chip" type="button" data-say="${esc(t)}">${esc(t)}</button>`).join('');
-$('#examples').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;$('#say').value=b.dataset.say;addFromText();});
-
 function addFromText(){
   const text=$('#say').value.trim();const st=$('#khStatus');
   if(!text){setStatus(st,'Say or type something first.',true);return;}
@@ -531,40 +1204,117 @@ function entryRow(e){
    <div class="ea ${e.type}">${e.type==='sale'?'':'− '}${inr(e.amount)}</div>
    ${e.sample?'':`<div class="acts"><button class="ib ok ${e.ok===true?'on':''}" data-act="ok" data-id="${esc(e.id)}" aria-label="Bolo got this right" type="button">${ic('check')}</button><button class="ib bad ${e.ok===false?'on':''}" data-act="bad" data-id="${esc(e.id)}" aria-label="Bolo got this wrong" type="button">${ic('x')}</button><button class="ib" data-act="del" data-id="${esc(e.id)}" aria-label="Delete entry" type="button">${ic('trash')}</button></div>`}</div>`;
 }
+let lastBig=0;
+function countTo(el,to,fmt){
+  const from=lastBig;lastBig=to;
+  if(reduce||from===to){el.textContent=fmt(to);return;}
+  const t0=performance.now(),dur=650;
+  (function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step);})(t0);
+}
+function dayList(n){const a=[];for(let i=n-1;i>=0;i--)a.push(dayKey(new Date(Date.now()-i*864e5)));return a;}
+const wk=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long'});
+const dm=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function renderChart(){
+  const n=UI.range,days=dayList(n);
+  const per=days.map(d=>totals(S.entries.filter(e=>e.day===d)));
+  const max=Math.max(100,...per.map(p=>Math.max(p.s,p.x)))*1.05;
+  const W=640,H=232,top=26,base=198,left=8,gw=(W-2*left)/n;
+  const cx=i=>left+gw*i+gw/2,y=v=>base-(base-top)*v/max;
+  const step=n<=7?1:n<=14?2:5;
+  let svg=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales and expenses, last ${n} days"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a84ff" stop-opacity=".35"/><stop offset="1" stop-color="#0a84ff" stop-opacity="0"/></linearGradient></defs>`;
+  [0.5,1].forEach(f=>{const yy=base-(base-top)*f;svg+=`<line x1="${left}" x2="${W-left}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="${f===1?'':'3 5'}"/>`;});
+  svg+=`<line x1="${left}" x2="${W-left}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+  if(UI.chartView==='bars'){
+    const bw=Math.max(3,Math.min(20,gw/2-2));
+    per.forEach((p,i)=>{
+      const hs=base-y(p.s),hx=base-y(p.x);
+      svg+=`<rect class="bsale" style="--k:${i}" x="${cx(i)-bw-1}" y="${y(p.s)}" width="${bw}" height="${hs}" rx="${Math.min(6,bw/2)}"/><rect class="bexp" style="--k:${i}" x="${cx(i)+1}" y="${y(p.x)}" width="${bw}" height="${hx}" rx="${Math.min(6,bw/2)}"/>`;
+      if(n<=7&&p.s>0)svg+=`<text x="${cx(i)-bw/2}" y="${y(p.s)-6}" text-anchor="middle">${p.s>=1000?(p.s/1000).toFixed(1)+'k':Math.round(p.s)}</text>`;
+    });
+  }else{
+    const pts=k=>per.map((p,i)=>`${cx(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+    svg+=`<polygon class="area" points="${cx(0)},${base} ${pts('s')} ${cx(n-1)},${base}" fill="url(#ag)"/>`;
+    svg+=`<polyline class="ln" pathLength="1" points="${pts('x')}" stroke="#ff9f0a" style="animation-delay:.15s"/>`;
+    svg+=`<polyline class="ln" pathLength="1" points="${pts('s')}" stroke="var(--accent)"/>`;
+    if(n<=14)per.forEach((p,i)=>{svg+=`<circle class="dotp" cx="${cx(i)}" cy="${y(p.s)}" r="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>`;});
+  }
+  days.forEach((d,i)=>{
+    const last=i===n-1;if(!last&&(n-1-i)%step!==0)return;
+    const lab=last?'Today':n<=7?new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'}):String(+d.slice(8));
+    svg+=`<text x="${cx(i)}" y="${base+20}" text-anchor="middle">${lab}</text>`;
+  });
+  $('#chart').innerHTML=svg+'</svg>';
+  const act=per.map((p,i)=>({...p,d:days[i]})).filter(p=>p.s+p.x>0);
+  const T=totals(S.entries.filter(e=>days.includes(e.day)));
+  const best=act.slice().sort((a,b)=>b.p-a.p)[0];
+  const avg=act.length?T.p/act.length:0;
+  const margin=T.s>0?Math.round(100*T.p/T.s):null;
+  $('#kpis').innerHTML=[
+    ['Avg profit / day',inr(avg),act.length+' days with sales'],
+    ['Best day',best?inr(best.p):'–',best?wk(best.d).slice(0,3)+' '+dm(best.d):''],
+    [`Sales · ${n} days`,inr(T.s),'spent '+inr(T.x)],
+    ['You keep',margin===null?'–':margin+'%','of what you sell']
+  ].map(k=>`<div class="kpi"><small>${esc(k[0])}</small><b>${esc(k[1])}</b><span>${esc(k[2])}</span></div>`).join('');
+}
+function renderInsights(){
+  const n=UI.range,days=dayList(n);
+  const list=S.entries.filter(e=>days.includes(e.day));
+  const T=totals(list);
+  const map={};list.filter(e=>e.type==='sale'&&e.item!=='—').forEach(e=>{map[e.item]=(map[e.item]||0)+e.amount;});
+  const items=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const tot=items.reduce((a,b)=>a+b[1],0)||1;
+  $('#breakdown').innerHTML=items.length?items.map(([k,v],i)=>`<div class="hb"><span class="nm">${i===0?'★ ':''}${esc(k)}</span><span class="tr"><i style="width:${Math.max(4,Math.round(100*v/items[0][1]))}%;animation-delay:${i*80}ms"></i></span><span class="vl">${inr(v)}</span></div>`).join(''):'<p class="hint">Add a few named sales, like "5 kilo aloo becha 200", to see your best sellers.</p>';
+  if(T.s>0){
+    const sp=Math.min(100,Math.round(100*T.x/T.s)),pr=Math.max(0,100-sp);
+    $('#split').innerHTML=`<div class="split"><i style="width:${Math.max(sp,2)}%;background:#ff9f0a"></i><i style="width:${Math.max(pr,2)}%;background:#34c759;animation-delay:.12s"></i></div><div class="splitlg"><span>Spent <b>₹${sp}</b></span><span>Profit <b>₹${T.p>=0?pr:0}</b></span></div>`;
+  }else $('#split').innerHTML='<p class="hint">Nothing sold in this period yet.</p>';
+  const out=[];
+  const d7=dayList(7),p7=dayList(14).slice(0,7);
+  const a=totals(S.entries.filter(e=>d7.includes(e.day))).s,b=totals(S.entries.filter(e=>p7.includes(e.day))).s;
+  if(b>0){const pc=Math.round(100*(a-b)/b);out.push([pc>=0?'g':'r',pc>=0?'up':'down',`Sales are ${pc>=0?'up':'down'} ${Math.abs(pc)}% compared with the previous 7 days.`]);}
+  const per=days.map(d=>({d,...totals(S.entries.filter(e=>e.day===d))})).filter(p=>p.s+p.x>0);
+  const best=per.slice().sort((x,y)=>y.p-x.p)[0];
+  if(best)out.push(['',  'star',`Your best day was ${wk(best.d)} ${dm(best.d)}, with ${inr(best.p)} profit.`]);
+  if(T.s>0)out.push(['o','rupee',`You keep about ₹${Math.max(0,Math.round(100*T.p/T.s))} of every ₹100 you sell.`]);
+  if(items.length&&tot>0)out.push(['','cart',`${items[0][0]} brings in ${Math.round(100*items[0][1]/Math.max(1,T.s))}% of your sales.`]);
+  const tt=totals(S.entries.filter(e=>e.day===dayKey(new Date())));
+  if(tt.s+tt.x===0)out.push(['o','mic','No entries today yet. Tap the mic and say your first sale.']);
+  else if(tt.p<0)out.push(['r','down','Today is running at a loss. Check what you paid for stock.']);
+  $('#insights').innerHTML=out.length?out.map(([c,i,t])=>`<p><span class="ib2 ${c}">${ic(i)}</span><span>${esc(t)}</span></p>`).join(''):'<p class="hint">Insights appear once you have a few days of entries.</p>';
+}
+const CHEAT=[['Sale','','5 kilo aloo becha 200 mein'],['Spent','e','120 ka maal laya'],['Both','m','2 kilo pyaz becha 80, 150 ka maal laya'],['Per kilo','','3 kilo tamatar 40 rupaye kilo ke hisab se becha'],['In words','m','paanch sau pachas ka maal laya'],['Hindi','','आज 3 किलो टमाटर बेचा 120 रुपये में']];
+$('#cheatList').innerHTML=CHEAT.map(([k,c,t])=>`<button class="cheatrow" type="button" data-say="${esc(t)}"><span class="k ${c}">${k}</span><span class="t">${esc(t)}</span><span class="go2">${ic('plus')}</span></button>`).join('');
+$('#cheatList').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;$('#say').value=b.dataset.say;addFromText();});
+function seg(id,attr,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr]);});}
+seg('#chartView','v',v=>{UI.chartView=v;renderChart();});
+seg('#chartRange','r',r=>{UI.range=+r;renderChart();renderInsights();});
+seg('#entFilter','f',f=>{UI.filter=f;renderKhata();});
+$('#entSearch').addEventListener('input',e=>{UI.q=e.target.value.trim().toLowerCase();renderKhata();});
 function renderKhata(){
   const today=dayKey(new Date());
   const tt=totals(S.entries.filter(e=>e.day===today));
-  $('#tiles').innerHTML=`<div class="tile sale"><div class="bd">${ic('up')}</div><b>${inr(tt.s)}</b><small>Sold today</small></div><div class="tile exp"><div class="bd">${ic('down')}</div><b>${inr(tt.x)}</b><small>Spent today</small></div><div class="tile profit ${tt.p<0?'neg':''}"><div class="bd">${ic('rupee')}</div><b>${inr(tt.p)}</b><small>${tt.p<0?'Loss':'Profit'}</small></div>`;
+  $('#todayLbl').textContent='Today · '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const big=$('#bigNum');big.classList.toggle('neg',tt.p<0);
+  countTo(big,tt.p,inr);
+  $('#bigLbl').textContent=tt.p<0?'Loss today':'Profit today';
+  $('#soldNum').textContent=inr(tt.s);$('#spentNum').textContent=inr(tt.x);
   $('#tonight').textContent=summaryText(tt);
-  const days=[];for(let i=6;i>=0;i--)days.push(dayKey(new Date(Date.now()-i*864e5)));
-  const per=days.map(d=>totals(S.entries.filter(e=>e.day===d)));
-  const max=Math.max(100,...per.map(p=>Math.max(p.s,p.x)));
-  const W=620,H=200,top=22,base=170,gw=(W-16)/7,bw=22;
-  let svg=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales and expenses for the last 7 days">`;
-  svg+=`<line x1="8" x2="${W-8}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
-  per.forEach((p,i)=>{
-    const cx=8+gw*i+gw/2;const hs=(base-top)*p.s/max,hx=(base-top)*p.x/max;
-    svg+=`<rect class="bsale" x="${cx-bw-1}" y="${base-hs}" width="${bw}" height="${hs}" rx="3"/><rect class="bexp" x="${cx+1}" y="${base-hx}" width="${bw}" height="${hx}" rx="3"/>`;
-    if(p.s>0)svg+=`<text x="${cx-bw/2-1}" y="${base-hs-5}" text-anchor="middle">${p.s>=1000?(p.s/1000).toFixed(1)+'k':Math.round(p.s)}</text>`;
-    const lab=new Date(days[i]+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'});
-    svg+=`<text x="${cx}" y="${base+18}" text-anchor="middle">${i===6?'Today':lab}</text>`;
-  });
-  $('#chart').innerHTML=svg+'</svg>';
-  const map={};S.entries.filter(e=>e.type==='sale'&&days.includes(e.day)&&e.item!=='—').forEach(e=>{map[e.item]=(map[e.item]||0)+e.amount;});
-  const top3=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  $('#topItems').innerHTML=top3.length?top3.map(([k,v],i)=>`<span>${i===0?'★ ':''}${esc(k)} ${inr(v)}</span>`).join(''):'';
-  // entries: today only, earlier on demand
-  const sorted=S.entries.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.ts-a.ts);
+  renderChart();renderInsights();
+  let sorted=S.entries.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.ts-a.ts);
+  const filtering=UI.filter!=='all'||!!UI.q;
+  if(UI.filter!=='all')sorted=sorted.filter(e=>e.type===UI.filter);
+  if(UI.q)sorted=sorted.filter(e=>e.item.toLowerCase().includes(UI.q));
   const allDays=[...new Set(sorted.map(e=>e.day))];
-  const showDays=UI.earlier?allDays.slice(0,5):allDays.filter(d=>d===today);
+  const wide=UI.earlier||filtering;
+  const showDays=wide?allDays.slice(0,filtering?30:5):allDays.filter(d=>d===today);
   let html='';
   showDays.forEach(d=>{
-    if(UI.earlier){const lab=d===today?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});html+=`<div class="dh">${esc(lab)}</div>`;}
-    html+=sorted.filter(e=>e.day===d).map(entryRow).join('');
+    if(wide){const lab=d===today?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});html+=`<div class="dh">${esc(lab)}</div>`;}
+    html+=`<div class="list">${sorted.filter(e=>e.day===d).map(entryRow).join('')}</div>`;
   });
-  $('#entries').innerHTML=html||'<p class="hint">Nothing recorded today yet. Tap the mic and say your first sale.</p>';
+  $('#entries').innerHTML=html||(filtering?'<p class="hint">No entries match.</p>':'<p class="hint">Nothing recorded today yet. Tap the mic and say your first sale.</p>');
   const older=allDays.filter(d=>d!==today).length;
-  $('#moreDays').hidden=older===0;
+  $('#moreDays').hidden=older===0||filtering;
   $('#moreDays').querySelector('span').textContent=UI.earlier?'Today only':'Earlier days';
   $('#moreDays').querySelector('.ic').style.transform=UI.earlier?'rotate(180deg)':'';
   $('#clearSamples').hidden=!S.entries.some(e=>e.sample);
@@ -586,7 +1336,6 @@ function statement(){
   const list=S.entries;const days=[...new Set(list.map(e=>e.day))].sort();
   if(!list.length)return 'No entries yet.';
   const t=totals(list);const n=days.length;const avg=t.p/n;
-  const real=list.some(e=>!e.sample);
   return ['INCOME STATEMENT (self-declared, from voice records)',
    '--------------------------------------------------------',
    'Period            : '+days[0]+' to '+days[n-1],
@@ -599,9 +1348,10 @@ function statement(){
    '',
    S.entries.some(e=>e.sample)?'Contains SAMPLE data. Remove samples before sharing.':'Generated by Bolo from the vendor\'s own entries. Not audited.'].join('\n');
 }
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true;}catch(e){return false;}}
 async function copy(btn,text){
   const lab=btn.querySelector('span');const old=lab.textContent;
-  try{await navigator.clipboard.writeText(text);lab.textContent='Copied';}catch(e){lab.textContent='Copy blocked, select the text';}
+  lab.textContent=(await copyText(text))?'Copied':'Copy blocked, select the text';
   setTimeout(()=>lab.textContent=old,1800);
 }
 $('#copyStmt').addEventListener('click',e=>copy(e.currentTarget,statement()));
@@ -609,11 +1359,11 @@ $('#copyCsv').addEventListener('click',e=>copy(e.currentTarget,'date,type,item,q
 
 /* ---------- yojana ---------- */
 const JOBS=[['vendor','cart','Street vendor'],['shop','store','Shop owner'],['artisan','wrench','Artisan'],['farmer','sprout','Farmer'],['labour','hat','Labourer'],['home','home','Homemaker'],['student','cap','Student'],['other','user','Other']];
-const FLAGS=[['bank','I have a bank account'],['land','I own farmland'],['bpl','Ration card / BPL'],['nohouse','No pucca house'],['nolpg','No LPG gas'],['girl','Daughter under 10'],['preg','Expecting first child']];
+const FLAGS=[['bank','I have a bank account'],['land','I own farmland'],['bpl','Ration card / BPL'],['nohouse','No pucca house'],['nolpg','No LPG gas'],['girl','Daughter under 10'],['preg','Expecting first child'],['sc','SC / ST family'],['obc','OBC family'],['minority','Minority community'],['disab','Person with disability'],['widow','Widow'],['shg','In a self-help group'],['jobless','Looking for work']];
 function renderForm(){
   const p=S.prof;
   $('#jobs').innerHTML=JOBS.map(([k,i,l])=>`<button class="job" type="button" data-job="${k}" aria-pressed="${p.job===k}">${ic(i)}<span>${l}</span></button>`).join('');
-  $('#togs').innerHTML=FLAGS.map(([k,l])=>`<button class="tog" type="button" data-flag="${k}" aria-pressed="${!!p[k]}">${ic('check')}<span>${esc(l)}</span></button>`).join('');
+  $('#togs').innerHTML=FLAGS.map(([k,l])=>`<div class="li"><span>${esc(l)}</span><button class="sw" type="button" role="switch" data-flag="${k}" aria-checked="${!!p[k]}" aria-label="${esc(l)}"></button></div>`).join('');
   $('#fAge').value=p.age;$('#fGender').value=p.gender;$('#fArea').value=p.area;
 }
 $('#jobs').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;S.prof.job=b.dataset.job;save();renderForm();renderSchemes();});
@@ -649,6 +1399,13 @@ function fillFromText(){
   flag('nolpg','no LPG',has('no gas','gas nahi','no lpg','lpg nahi','गैस नहीं'));
   flag('girl','daughter under 10',has('beti','daughter','बेटी'));
   flag('preg','pregnant',has('pregnant','garbhwati','गर्भवती'));
+  flag('sc','SC/ST',has(' sc ','scheduled caste','scheduled tribe','dalit','adivasi','अनुसूचित','आदिवासी','दलित'));
+  flag('obc','OBC',has('obc','पिछड़ा'));
+  flag('minority','minority',has('muslim','christian','sikh','buddhist','jain','parsi','minority','मुस्लिम','ईसाई','सिख','अल्पसंख्यक'));
+  flag('disab','disability',has('disab','divyang','handicap','viklang','दिव्यांग','विकलांग'));
+  flag('widow','widow',has('widow','vidhwa','विधवा'));
+  flag('shg','self-help group',has('self help','self-help',' shg','स्वयं सहायता'));
+  flag('jobless','looking for work',has('berozgar','no job','jobless','unemployed','बेरोज़गार','बेरोजगार'));
   if(!got.length)setStatus($('#yjStatus'),'Could not pick anything out. Use the buttons below.',true);
   else setStatus($('#yjStatus'),'Filled: '+got.join(', ')+'. Correct anything wrong below.');
   save();renderForm();renderSchemes();
@@ -656,61 +1413,47 @@ function fillFromText(){
 $('#yjFill').addEventListener('click',fillFromText);
 $('#yjMic').addEventListener('click',()=>listen($('#yjMic'),$('#yjStatus'),t=>{$('#about').value=t;fillFromText();}));
 
-const SCHEMES=[
- {n:'PM-KISAN',i:'sprout',b:'₹6,000 a year in three instalments of ₹2,000 for landholding farmer families.',d:'Aadhaar, land records, bank account',w:'pmkisan.gov.in or a CSC',
-  r:p=>p.land||p.job==='farmer'?(p.land?[2,'You are a farmer who owns land.']:[1,'Farmers qualify when the family holds cultivable land in its name.']):[0]},
- {n:'PM SVANidhi',i:'cart',b:'Collateral-free loan for street vendors: ₹10,000 first, then ₹20,000 and ₹50,000 as you repay on time.',d:'Aadhaar, mobile linked to Aadhaar, vendor certificate or Letter of Recommendation from the municipality',w:'pmsvanidhi.mohua.gov.in or a bank',
-  r:p=>p.job==='vendor'?(p.area==='urban'?[2,'You are a street vendor in an urban area.']:[1,'Built for urban and nearby vendors; ask the block office whether your market is covered.']):[0]},
- {n:'PM Mudra Yojana',i:'rupee',b:'Collateral-free small-business loans: Shishu up to ₹50,000, Kishor up to ₹5 lakh, Tarun up to ₹10 lakh.',d:'Identity and address proof, business proof or plan, bank statements',w:'Any bank, small finance bank or MFI',
-  r:p=>['vendor','shop','artisan'].includes(p.job)?[2,'You run a small non-farm business.']:['labour','home'].includes(p.job)?[1,'Useful if you start a small business of your own.']:[0]},
- {n:'PM Vishwakarma',i:'wrench',b:'For artisans in 18 traditional trades: ₹15,000 toolkit support, paid training and low-interest loans from ₹1 lakh.',d:'Aadhaar, mobile, bank account, proof of trade',w:'pmvishwakarma.gov.in or a CSC',
-  r:p=>p.job==='artisan'?((p.age===''||p.age>=18)?[2,'You are an artisan aged 18 or above.']:[0]):p.job==='shop'?[1,'Applies if your trade is one of the 18 listed, for example a tailor or barber.']:[0]},
- {n:'PM Jeevan Jyoti Bima',i:'shield',b:'₹2 lakh life cover for about ₹436 a year, auto-debited from your bank account.',d:'Bank account, Aadhaar',w:'Your bank branch or net banking',
-  r:p=>{const ok=p.age===''||(p.age>=18&&p.age<=50);if(!ok)return[0];return p.bank&&p.age!==''?[2,'You are aged 18 to 50 with a bank account.']:[1,p.bank?'Open to ages 18 to 50; enter your age to confirm.':'Open a bank account first (see PM Jan Dhan).'];}},
- {n:'PM Suraksha Bima',i:'shield',b:'₹2 lakh cover for accidental death or full disability for about ₹20 a year.',d:'Bank account, Aadhaar',w:'Your bank branch or net banking',
-  r:p=>{const ok=p.age===''||(p.age>=18&&p.age<=70);if(!ok)return[0];return p.bank&&p.age!==''?[2,'You are aged 18 to 70 with a bank account.']:[1,p.bank?'Open to ages 18 to 70; enter your age to confirm.':'Open a bank account first.'];}},
- {n:'Atal Pension Yojana',i:'rupee',b:'A fixed monthly pension of ₹1,000 to ₹5,000 from age 60, depending on what you contribute.',d:'Bank account, mobile number, Aadhaar',w:'Your bank branch',
-  r:p=>{const ok=p.age===''||(p.age>=18&&p.age<=40);if(!ok)return[0];return p.bank&&p.age!==''?[2,'You are aged 18 to 40 with a bank account. Not open to income-tax payers.']:[1,p.bank?'Open to ages 18 to 40; enter your age to confirm.':'Open a bank account first.'];}},
- {n:'Ayushman Bharat PM-JAY',i:'heart',b:'Health cover of ₹5 lakh per family per year in listed hospitals.',d:'Aadhaar, ration card, eligibility check',w:'mera.pmjay.gov.in or an empanelled hospital',
-  r:p=>p.age!==''&&p.age>=70?[2,'Everyone aged 70 and above can get this cover.']:p.bpl?[2,'Poor households on the official list are covered.']:['vendor','farmer','artisan','labour','home'].includes(p.job)?[1,'Check on the PM-JAY site whether your household is on the eligibility list.']:[0]},
- {n:'PM Ujjwala Yojana',i:'flame',b:'A free LPG connection for women from poor households.',d:'Aadhaar, ration card, bank account, BPL proof',w:'Nearest LPG distributor',
-  r:p=>p.gender==='female'&&p.nolpg?(p.bpl?[2,'You are a woman from a ration-card household with no LPG connection.']:[1,'Needs poor-household (BPL) proof; check at the distributor.']):[0]},
- {n:'PM Awas Yojana (Gramin)',i:'home',b:'Help to build a pucca house for rural families without one (about ₹1.2 lakh in plain areas).',d:'Aadhaar, bank account, job card',w:'Gram Panchayat or block office',
-  r:p=>p.area==='rural'&&p.nohouse?(p.bpl?[2,'You live in a village without a pucca house and have a ration card.']:[1,'Selection uses the housing survey list; ask the Gram Panchayat.']):[0]},
- {n:'MGNREGA',i:'hat',b:'Up to 100 days of guaranteed paid unskilled work a year for rural households.',d:'Job card (apply at Gram Panchayat), Aadhaar, bank account',w:'Gram Panchayat',
-  r:p=>p.area!=='rural'?[0]:(p.job==='labour'||p.bpl)?[2,'Rural household that can use paid manual work.']:[1,'Any rural adult willing to do manual work can register.']},
- {n:'Old Age Pension (NSAP)',i:'user',b:'Monthly pension for the elderly in poor households (central share ₹200 to ₹500; many states add more).',d:'Age proof, BPL proof, bank account',w:'Gram Panchayat or municipal office',
-  r:p=>p.age!==''&&p.age>=60?(p.bpl?[2,'You are 60 or above in a ration-card household.']:[1,'Needs BPL status; check with your state social-welfare office.']):[0]},
- {n:'Sukanya Samriddhi',i:'heart',b:'A savings account for a girl child with a government-set interest rate and tax benefits.',d:'Girl\'s birth certificate, parent ID and address proof',w:'Post office or bank',
-  r:p=>p.girl?[2,'You have a daughter under 10.']:[0]},
- {n:'PM Matru Vandana',i:'heart',b:'Cash support of ₹5,000 in instalments for a first child, for nutrition and rest.',d:'Aadhaar, bank account, health-card or pregnancy proof',w:'Anganwadi centre or health centre',
-  r:p=>p.preg?[2,'You are expecting or recently had your first child.']:[0]},
- {n:'PM Jan Dhan Yojana',i:'bank',b:'A zero-balance bank account with a RuPay debit card and accident cover.',d:'Aadhaar or other ID',w:'Any bank branch or banking correspondent',
-  r:p=>!p.bank?[2,'You do not have a bank account yet, and most schemes pay into one.']:[0]},
- {n:'e-Shram card',i:'id',b:'A national ID for unorganised workers with free accident insurance of ₹2 lakh.',d:'Aadhaar, mobile linked to Aadhaar, bank account',w:'eshram.gov.in or a CSC',
-  r:p=>{const ageOk=p.age===''||(p.age>=16&&p.age<=59);if(!ageOk)return[0];return['labour','vendor','artisan'].includes(p.job)?[2,'You work in the unorganised sector and are aged 16 to 59.']:p.job==='farmer'?[1,'Agricultural workers can register.']:[0];}}
-];
 let shown=[];
-function schemeCard({s,r}){
-  return `<article class="sch ${r[0]===2?'yes':'maybe'}"><div class="bd">${ic(s.i)}</div><div><h3>${esc(s.n)} <span class="tag">${r[0]===2?'Likely':'Check'}</span></h3>
-   <p>${esc(s.b)}</p><details><summary>Why, documents, where to apply${ic('chev','chev')}</summary><dl><dt>Why</dt><dd>${esc(r[1])}</dd><dt>Documents</dt><dd>${esc(s.d)}</dd><dt>Apply at</dt><dd>${esc(s.w)}</dd></dl></details></div></article>`;
+const CATL=[['money','Money & business'],['farm','Farming'],['health','Health'],['home','Home & energy'],['edu','Education'],['work','Skills & jobs'],['safety','Insurance & pension'],['social','Food & support']];
+const isHi=()=>BoloI18n.code==='hi';
+const sname=s=>isHi()&&s.nh?s.nh:s.n, sben=s=>isHi()&&s.bh?s.bh:s.b;
+function schemeCard({s,r},i){
+  const st=r[0]===2?['yes','Likely']:r[0]===1?['maybe','Check']:['no','Not a match'];
+  const why=r[0]?(isHi()&&r[2]?r[2]:r[1]):'Based on your answers this one does not fit. Change your answers on the left if something is wrong.';
+  return `<article class="sch ${st[0]}" style="animation-delay:${Math.min(i,8)*50}ms"><div class="bd">${ic(s.i)}</div><div><h3>${esc(sname(s))} <span class="tag">${st[1]}</span></h3>
+   <p>${esc(sben(s))}</p><details><summary>Why, documents, where to apply${ic('chev','chev')}</summary><dl><dt>Why</dt><dd>${esc(why)}</dd><dt>Documents</dt><dd>${esc(s.d)}</dd><dt>Apply at</dt><dd>${esc(s.w)}</dd></dl></details></div></article>`;
 }
 function renderSchemes(){
-  const p=S.prof;const res=SCHEMES.map(s=>({s,r:s.r(p)})).filter(x=>x.r[0]>0).sort((a,b)=>b.r[0]-a.r[0]);
-  shown=res;
+  const p=BoloSchemes.normaliseProfile(S.prof);
+  const all=BoloSchemes.SCHEMES.map(s=>({s,r:s.r(p)})).sort((a,b)=>b.r[0]-a.r[0]);
+  const inCat=x=>UI.cat==='all'||x.s.c===UI.cat;
+  const res=all.filter(x=>x.r[0]>0);shown=res;
   const likely=res.filter(x=>x.r[0]===2),maybe=res.filter(x=>x.r[0]===1);
-  $('#resHead').textContent=likely.length?`${likely.length} scheme${likely.length>1?'s':''} for you`:(maybe.length?'Worth checking':'No matches yet');
-  const list=UI.moreSchemes?res:likely.length?likely:maybe;
-  $('#results').innerHTML=list.length?list.map(schemeCard).join(''):'<p class="hint">Choose what you do above.</p>';
-  const hidden=UI.moreSchemes?0:(likely.length?maybe.length:0);
-  const mb=$('#moreSchemes');
-  mb.hidden=!(hidden>0||(UI.moreSchemes&&maybe.length>0&&likely.length>0));
-  mb.querySelector('span').textContent=UI.moreSchemes?'Show only likely':`Show ${maybe.length} more to check`;
-  mb.querySelector('.ic').style.transform=UI.moreSchemes?'rotate(180deg)':'';
+  $('#schemeCounts').innerHTML=`<span class="y">${likely.length} likely</span><span class="c">${maybe.length} to check</span><span>${all.length-res.length} not a match</span>`;
+  $('#catChips').innerHTML=[['all','All']].concat(CATL).map(([k,l])=>`<button class="chip" type="button" data-cat="${k}" aria-pressed="${UI.cat===k}">${esc(l)}</button>`).join('');
+  const q=(UI.sq||'').toLowerCase();
+  const hit=x=>inCat(x)&&(!q||(x.s.n+' '+(x.s.nh||'')+' '+x.s.b+' '+(x.s.bh||'')+' '+x.s.w).toLowerCase().includes(q));
+  const mb=$('#moreSchemes');let list;
+  if(UI.schemeMode==='all'){
+    $('#resHead').textContent=`All ${all.length} schemes`;list=all.filter(hit);mb.hidden=true;
+  }else{
+    $('#resHead').textContent=likely.length?(likely.length>1?`${likely.length} schemes for you`:`${likely.length} scheme for you`):(maybe.length?'Worth checking':'No matches yet');
+    const base=UI.moreSchemes?res:likely.length?likely:maybe;
+    const filtering=q||UI.cat!=='all';
+    list=(filtering?res:base).filter(hit);
+    const hidden=UI.moreSchemes?0:(likely.length?maybe.length:0);
+    mb.hidden=filtering||!(hidden>0||(UI.moreSchemes&&maybe.length>0&&likely.length>0));
+    mb.querySelector('span').textContent=UI.moreSchemes?'Show only likely':`Show ${maybe.length} more to check`;
+    mb.querySelector('.ic').style.transform=UI.moreSchemes?'rotate(180deg)':'';
+  }
+  $('#results').innerHTML=list.length?list.map(schemeCard).join(''):`<p class="hint">${(q||UI.cat!=='all')?'No scheme matches that search.':'Choose what you do on the left.'}</p>`;
 }
+$('#catChips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;UI.cat=b.dataset.cat;renderSchemes();});
+seg('#schemeMode','m',m=>{UI.schemeMode=m;renderSchemes();});
+$('#schemeQ').addEventListener('input',e=>{UI.sq=e.target.value.trim();renderSchemes();});
 $('#moreSchemes').addEventListener('click',()=>{UI.moreSchemes=!UI.moreSchemes;renderSchemes();});
 $('#speakSchemes').addEventListener('click',()=>{
-  const names=shown.filter(x=>x.r[0]===2).map(x=>x.s.n);
+  const names=shown.filter(x=>x.r[0]===2).map(x=>sname(x.s));
   say(names.length?(S.lang.startsWith('hi')?'आप इन योजनाओं के लिए पात्र हो सकते हैं: ':'You may be eligible for: ')+names.join(', '):(S.lang.startsWith('hi')?'अभी कोई पक्की योजना नहीं मिली।':'No sure matches yet.'));
 });
 
@@ -719,27 +1462,176 @@ function renderImpact(){
   const real=S.entries.filter(e=>!e.sample);const rev=real.filter(e=>e.ok!==null);
   const good=rev.filter(e=>e.ok===true).length;const acc=rev.length?Math.round(100*good/rev.length):null;
   const days=new Set(real.map(e=>e.day)).size;
-  $('#impTiles').innerHTML=`<div class="tile sale"><div class="bd">${ic('list')}</div><b>${real.length}</b><small>Real entries</small></div><div class="tile profit"><div class="bd">${ic('check')}</div><b>${acc===null?'–':acc+'%'}</b><small>Accuracy · ${rev.length} checked</small></div><div class="tile exp"><div class="bd">${ic('book')}</div><b>${days}</b><small>Days recorded</small></div>`;
+  const C=2*Math.PI*58,off=acc===null?C:C*(1-acc/100);
+  $('#accRing').innerHTML=`<svg viewBox="0 0 140 140"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs><circle class="bgc" cx="70" cy="70" r="58"/><circle class="fgc" cx="70" cy="70" r="58" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div class="tx"><div><b>${acc===null?'–':acc+'%'}</b><small>${acc===null?'no checks yet':'accuracy'}</small></div></div>`;
+  $('#impTiles').innerHTML=`<div class="tile b"><div class="bd">${ic('list')}</div><b>${real.length}</b><small>Real entries</small></div><div class="tile"><div class="bd">${ic('check')}</div><b>${rev.length}</b><small>Checked by you</small></div><div class="tile o"><div class="bd">${ic('book')}</div><b>${days}</b><small>Days recorded</small></div>`;
   $('#pilotNote').textContent=S.pilot>0?`Goal: ${S.pilot} vendors for 4 weeks. How many keep using it is the number that proves demand.`:'Enter how many vendors you plan to enrol.';
   const m=S.vend*S.price,l=S.vend*(S.loan/100)*S.comm;
-  $('#revTiles').innerHTML=`<div class="tile sale"><div class="bd">${ic('rupee')}</div><b>${inr(m)}</b><small>Subscriptions / month</small></div><div class="tile exp"><div class="bd">${ic('bank')}</div><b>${inr(l)}</b><small>Loan fees / month</small></div><div class="tile profit"><div class="bd">${ic('up')}</div><b>${inr(m+l)}</b><small>Total / month</small></div>`;
+  $('#revTiles').innerHTML=`<div class="tile b"><div class="bd">${ic('rupee')}</div><b>${inr(m)}</b><small>Subscriptions / month</small></div><div class="tile o"><div class="bd">${ic('bank')}</div><b>${inr(l)}</b><small>Loan fees / month</small></div><div class="tile"><div class="bd">${ic('up')}</div><b>${inr(m+l)}</b><small>Total / month</small></div>`;
 }
 $('#pilot').value=S.pilot;$('#sVend').value=S.vend;$('#sPrice').value=S.price;$('#sLoan').value=S.loan;$('#sComm').value=S.comm;
 [['#pilot','pilot'],['#sVend','vend'],['#sPrice','price'],['#sLoan','loan'],['#sComm','comm']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=Math.max(0,+e.target.value||0);save();renderImpact();}));
 
+/* ---------- backend ---------- */
+async function api(path,opt){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch(path,Object.assign({signal:ctl.signal,headers:{'Content-Type':'application/json'}},opt||{}));
+    let body=null;try{body=await r.json();}catch(e){}
+    return{ok:r.ok,status:r.status,body};
+  }finally{clearTimeout(t);}
+}
+function paintServer(){
+  const dot=$('#srvDot');
+  const hosted=location.protocol.startsWith('http');
+  dot.className='dot '+(!API.checked?'':API.ok?(API.storage==='durable'?'ok':'warn'):'');
+  $('#d1').className='dotl '+(API.ok?'ok':API.checked?'bad':'');
+  $('#srvState').textContent=!hosted?'Open the hosted site to connect':!API.checked?'Checking…':API.ok?'Online · API v'+API.version:'Unreachable (working offline)';
+  $('#d2').className='dotl '+(API.storage==='durable'?'ok':API.ok?'warn':'');
+  $('#stoState').textContent=API.storage==='durable'?'Enabled':API.ok?'Not enabled on this server yet':'–';
+  const can=API.ok&&API.storage==='durable';
+  $('#backupNow').disabled=!can;$('#restoreBtn').disabled=!can;$('#shareLink').disabled=!can;
+  $('#autoSw').setAttribute('aria-checked',String(!!S.cloud.auto&&can));
+  $('#codeTxt').textContent=S.cloud.code;
+  $('#lastBk').textContent=S.cloud.last?'Last backup '+new Date(S.cloud.last).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+}
+async function checkHealth(){
+  if(!location.protocol.startsWith('http')){API.checked=true;paintServer();return;}
+  try{const r=await api('/api/health');API.ok=!!(r.ok&&r.body&&r.body.ok);API.storage=r.body&&r.body.storage||'none';API.version=r.body&&r.body.version||'';}catch(e){API.ok=false;}
+  API.checked=true;paintServer();
+}
+async function backup(silent){
+  const st=$('#cloudStatus');
+  if(!(API.ok&&API.storage==='durable'))return false;
+  if(!silent)setStatus(st,'Backing up…');
+  try{
+    const r=await api('/api/sync',{method:'PUT',body:JSON.stringify({code:S.cloud.code,entries:S.entries.filter(e=>!e.sample),profile:S.prof})});
+    if(!r.ok){if(!silent)setStatus(st,(r.body&&r.body.error)||'Backup failed.',true);return false;}
+    S.cloud.last=r.body.savedAt;S.cloud.shareId=r.body.shareId||'';
+    try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}
+    paintServer();if(!silent)setStatus(st,'Backed up '+r.body.entries+' entries.');return true;
+  }catch(e){if(!silent)setStatus(st,'Could not reach the server. Your data is safe on this device.',true);return false;}
+}
+function scheduleBackup(){
+  if(!S.cloud||!S.cloud.auto||!(API.ok&&API.storage==='durable'))return;
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>backup(true),2500);
+}
+let armRestore=false;
+async function restore(){
+  const st=$('#cloudStatus');const code=$('#restoreCode').value.trim().toLowerCase();
+  if(!/^[a-z0-9]{16,40}$/.test(code)){setStatus(st,'That does not look like a Bolo code.',true);return;}
+  if(!armRestore){armRestore=true;$('#restoreBtn').lastChild.textContent='Tap again to replace this device’s data';setTimeout(()=>{armRestore=false;$('#restoreBtn').lastChild.textContent='Restore';},5000);return;}
+  armRestore=false;$('#restoreBtn').lastChild.textContent='Restore';
+  setStatus(st,'Restoring…');
+  try{
+    const r=await api('/api/sync?code='+encodeURIComponent(code));
+    if(!r.ok){setStatus(st,(r.body&&r.body.error)||'Restore failed.',true);return;}
+    S.entries=r.body.entries||[];S.prof=Object.assign({},BoloSchemes.DEFAULT_PROFILE,r.body.profile||{});S.cloud.code=code;S.seeded=true;
+    save();renderForm();renderKhata();renderSchemes();renderImpact();paintServer();
+    setStatus(st,'Restored '+S.entries.length+' entries to this device.');
+  }catch(e){setStatus(st,'Could not reach the server.',true);}
+}
+function statementUrl(){return S.cloud.shareId?location.origin+'/api/statement?id='+S.cloud.shareId:'';}
+async function shareStatement(){
+  const st=$('#shareStatus');
+  if(!(API.ok&&API.storage==='durable')){setStatus(st,'Cloud backup is not enabled on this server yet.',true);return;}
+  if(!S.entries.some(e=>!e.sample)){setStatus(st,'Add a real entry first. Sample data is never shared.',true);return;}
+  setStatus(st,'Creating link…');
+  const ok=await backup(true);
+  const url=statementUrl();
+  if(!ok||!url){setStatus(st,'Could not create the link. Try again.',true);return;}
+  const copied=await copyText(url);
+  setStatus(st,(copied?'Link copied: ':'Your link: ')+url);
+}
+$('#shareLink').addEventListener('click',shareStatement);
+$('#backupNow').addEventListener('click',()=>backup(false));
+$('#restoreBtn').addEventListener('click',restore);
+$('#copyCode').addEventListener('click',async()=>setStatus($('#cloudStatus'),(await copyText(S.cloud.code))?'Code copied.':'Copy blocked. Select the code to copy it.',false));
+$('#autoSw').addEventListener('click',()=>{
+  if(!(API.ok&&API.storage==='durable'))return;
+  S.cloud.auto=!S.cloud.auto;try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}paintServer();if(S.cloud.auto)backup(true);
+});
+let lastFocus=null,curSheet=null;
+function openSheet(id){
+  id=typeof id==='string'?id:'sheet';
+  if(curSheet)return;curSheet=id;lastFocus=document.activeElement;
+  $('#back').hidden=false;$('#'+id).hidden=false;document.body.classList.add('lock');
+  if(id==='sheet'){paintServer();checkHealth();}
+  requestAnimationFrame(()=>{$('#back').classList.add('show');$('#'+id).classList.add('show');const f=$('#'+id).querySelector('[data-close],#shClose');if(f)f.focus();});
+}
+function closeSheet(){
+  if(!curSheet)return;const id=curSheet;curSheet=null;
+  $('#back').classList.remove('show');$('#'+id).classList.remove('show');document.body.classList.remove('lock');
+  setTimeout(()=>{if(!curSheet){$('#back').hidden=true;}$('#'+id).hidden=true;},450);
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$('#cloudBtn').addEventListener('click',()=>openSheet('sheet'));$('#shClose').addEventListener('click',closeSheet);$('#back').addEventListener('click',closeSheet);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
+document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',()=>openSheet('help')));
+$('#helpBtn').addEventListener('click',()=>openSheet('help'));
+
+/* ---------- guided tour ---------- */
+const TOUR=[
+  {sel:'#khMic',t:'Tap the mic and speak',d:'Say what you sold or bought, in your own language. You can also type it and press Enter.'},
+  {sel:'#heroCard',t:'Your profit, instantly',d:'Today\u2019s sales, spending and profit update as you add entries. Tap the speaker to hear them.'},
+  {sel:'#chartCard',t:'See it your way',d:'Switch between bars and a trend line, and between 7, 14 and 30 days.'},
+  {sel:'.tab[data-tab=yojana]',t:'Find government schemes',d:'Describe yourself and Bolo lists schemes you may qualify for, with documents and where to apply.'},
+  {sel:'#helpBtn',t:'Help is always here',d:'Open this any time for examples and tips. Cloud backup and lender links live right next to it.'}
+];
+let tI=-1;const tcard=$('#tcard'),tspot=$('#tspot');
+function tourStart(){if(curSheet)closeSheet();showTab('khata');tI=0;setTimeout(tourShow,400);}
+function tourEnd(){tI=-1;tcard.hidden=true;tspot.hidden=true;try{localStorage.setItem('bolo.tour','1');}catch(e){}}
+function tourShow(){
+  const st=TOUR[tI];if(!st){tourEnd();return;}
+  const el=document.querySelector(st.sel);
+  if(!el){tI++;tourShow();return;}
+  el.scrollIntoView({block:'center',behavior:'instant'});
+  tcard.hidden=false;tspot.hidden=false;
+  $('#tN').textContent='Step '+(tI+1)+' of '+TOUR.length;$('#tT').textContent=st.t;$('#tD').textContent=st.d;
+  $('#tBack').style.visibility=tI?'visible':'hidden';$('#tNext').textContent=tI===TOUR.length-1?'Done':'Next';
+  requestAnimationFrame(()=>{
+    const r=el.getBoundingClientRect(),pad=8;
+    Object.assign(tspot.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+2*pad)+'px',height:(r.height+2*pad)+'px'});
+    const ch=tcard.offsetHeight,cw=tcard.offsetWidth;
+    let top=r.bottom+pad+16;if(top+ch>innerHeight-12)top=Math.max(12,r.top-pad-16-ch);
+    tcard.style.top=top+'px';tcard.style.left=Math.min(Math.max(12,r.left+r.width/2-cw/2),innerWidth-cw-12)+'px';
+  });
+}
+$('#tNext').addEventListener('click',()=>{tI++;tourShow();});
+$('#tBack').addEventListener('click',()=>{tI=Math.max(0,tI-1);tourShow();});
+$('#tSkip').addEventListener('click',tourEnd);
+addEventListener('resize',()=>{if(tI>=0)tourShow();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tI>=0)tourEnd();else if(curSheet)closeSheet();}});
+$('#replayTour').addEventListener('click',tourStart);$('#replayTour2').addEventListener('click',tourStart);
+$('#replayIntro').addEventListener('click',()=>{try{sessionStorage.removeItem('bolo.intro');}catch(e){}location.reload();});
+$('#tryEx').addEventListener('click',()=>{closeSheet();showTab('khata');setTimeout(()=>{$('#say').value='5 kilo aloo becha 200 mein, 120 ka maal laya';addFromText();},600);});
+
+/* developer API playground */
+async function run(label,path,opt){
+  const out=$('#apiOut');out.textContent=label+'\n…';
+  if(!location.protocol.startsWith('http')){out.textContent='The API is available on the hosted site (https). This copy is opened from a file.';return;}
+  try{const r=await api(path,opt);out.textContent=label+'\n→ '+r.status+'\n\n'+JSON.stringify(r.body,null,2);}
+  catch(e){out.textContent='Could not reach the server.';}
+}
+$('#apiParse').addEventListener('click',()=>{const text=$('#say').value.trim()||'5 kilo aloo becha 200 mein, 120 ka maal laya';run('POST /api/parse  {"text":"'+text+'"}','/api/parse',{method:'POST',body:JSON.stringify({text})});});
+$('#apiSchemes').addEventListener('click',()=>run('POST /api/schemes  {"profile": <your profile>}','/api/schemes',{method:'POST',body:JSON.stringify({profile:S.prof})}));
+$('#apiHealth').addEventListener('click',()=>run('GET /api/health','/api/health'));
+
 /* ---------- shell ---------- */
 $('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
 $('#lang').value=S.lang;
-$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();renderKhata();});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();BoloI18n.set(S.lang);renderKhata();renderForm();renderSchemes();renderImpact();$('#lang').blur();});
 function showTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
-  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+name);
+  document.querySelectorAll('.panel').forEach(p=>{const on=p.id==='p-'+name;p.hidden=!on;p.classList.toggle('show',on);});
+  scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){showTab(t.dataset.tab);try{history.replaceState(null,'','#'+t.dataset.tab);}catch(x){}}});
 const h=(location.hash||'').slice(1);if(['khata','yojana','impact'].includes(h))showTab(h);
-window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(['khata','yojana','impact'].includes(n))showTab(n);});
+addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(['khata','yojana','impact'].includes(n))showTab(n);});
 
-renderForm();renderKhata();renderSchemes();renderImpact();
+renderForm();renderKhata();renderSchemes();renderImpact();paintServer();checkHealth();
+BoloI18n.set(S.lang);
 })();
 </script>
 </body>
