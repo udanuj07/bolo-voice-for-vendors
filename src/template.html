@@ -142,6 +142,7 @@ input:focus,textarea:focus,select.f:focus{outline:none;border-color:var(--accent
 .send:active{transform:scale(.9)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .chip{font:inherit;font-size:14px;background:var(--card2);border:0;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff}
 .chip:hover{background:color-mix(in srgb,var(--accent) 14%,var(--card2))}
 .status{margin-top:12px;min-height:1.3em;font-size:14px;color:var(--muted)}
 .status.err{color:var(--bad)}
@@ -389,7 +390,7 @@ body{min-height:100vh}
   <div class="nav-in">
     <div class="brand"><span class="mk"><svg class="ic"><use href="#i-mic"/></svg></span>Bolo <small lang="hi">बोलो</small></div>
     <div class="navr">
-      <label class="pill" for="lang"><svg class="ic" style="width:16px;height:16px"><use href="#i-globe"/></svg><span class="sr">Voice language</span><select id="lang"></select></label>
+      <label class="pill" for="lang" data-notr><svg class="ic" style="width:16px;height:16px"><use href="#i-globe"/></svg><span class="sr">Voice language</span><select id="lang"></select></label>
       <button class="cbtn help" id="helpBtn" type="button" aria-label="How to use Bolo">?</button>
       <button class="cbtn" id="cloudBtn" type="button" aria-label="Cloud backup and sharing"><svg class="ic" style="width:18px;height:18px"><use href="#i-cloud"/></svg><i class="dot" id="srvDot"></i></button>
     </div>
@@ -527,15 +528,17 @@ body{min-height:100vh}
           <div class="row between">
             <h2 id="resHead">Schemes for you</h2>
             <div class="row" style="gap:8px">
-              <div class="seg" id="schemeMode" role="group" aria-label="Which schemes"><button type="button" data-m="me" aria-pressed="true">For me</button><button type="button" data-m="all" aria-pressed="false">All 16</button></div>
+              <div class="seg" id="schemeMode" role="group" aria-label="Which schemes"><button type="button" data-m="me" aria-pressed="true">For me</button><button type="button" data-m="all" aria-pressed="false">All</button></div>
               <button class="ib solid" id="speakSchemes" type="button" aria-label="Read scheme names aloud"><svg class="ic" style="width:18px;height:18px"><use href="#i-speaker"/></svg></button>
             </div>
           </div>
           <div class="counts" id="schemeCounts"></div>
+          <div class="chips" id="catChips" style="margin-top:12px" aria-label="Categories"></div>
           <label class="search" style="margin-top:12px"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg><input type="text" id="schemeQ" placeholder="Search schemes, e.g. loan, pension, health" aria-label="Search schemes" autocomplete="off"></label>
         </div>
         <div class="grp" id="results"></div>
         <button class="btn soft" id="moreSchemes" type="button" hidden><svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg><span></span></button>
+        <p class="note">Central schemes are listed. Your state may add its own; ask the block or municipal office.</p>
         <p class="note">Indicative only. Rules and amounts change. Confirm at your nearest Common Service Centre (CSC), bank or the official portal before applying.</p>
       </div>
     </div>
@@ -679,6 +682,7 @@ body{min-height:100vh}
 </script>
 <script>
 /*SCHEMES*/
+/*I18N*/
 </script>
 <script>
 (function(){
@@ -694,7 +698,7 @@ const LANGS=[['hi-IN','Hindi · हिन्दी'],['en-IN','English'],['mr-IN
 let S={entries:[],lang:'hi-IN',seeded:false,pilot:20,vend:200,price:79,loan:5,comm:300,
   cloud:{code:'',auto:false,last:'',shareId:''},
   prof:Object.assign({},BoloSchemes.DEFAULT_PROFILE)};
-let UI={earlier:false,moreSchemes:false,chartView:'bars',range:7,filter:'all',q:'',schemeMode:'me',sq:''};
+let UI={earlier:false,moreSchemes:false,chartView:'bars',range:7,filter:'all',q:'',schemeMode:'me',cat:'all',sq:''};
 let API={ok:false,storage:'none',checked:false};
 let saveTimer=null;
 function save(){try{localStorage.setItem('bolo.v1',JSON.stringify(S));}catch(e){}scheduleBackup();}
@@ -934,7 +938,7 @@ $('#copyCsv').addEventListener('click',e=>copy(e.currentTarget,'date,type,item,q
 
 /* ---------- yojana ---------- */
 const JOBS=[['vendor','cart','Street vendor'],['shop','store','Shop owner'],['artisan','wrench','Artisan'],['farmer','sprout','Farmer'],['labour','hat','Labourer'],['home','home','Homemaker'],['student','cap','Student'],['other','user','Other']];
-const FLAGS=[['bank','I have a bank account'],['land','I own farmland'],['bpl','Ration card / BPL'],['nohouse','No pucca house'],['nolpg','No LPG gas'],['girl','Daughter under 10'],['preg','Expecting first child']];
+const FLAGS=[['bank','I have a bank account'],['land','I own farmland'],['bpl','Ration card / BPL'],['nohouse','No pucca house'],['nolpg','No LPG gas'],['girl','Daughter under 10'],['preg','Expecting first child'],['sc','SC / ST family'],['obc','OBC family'],['minority','Minority community'],['disab','Person with disability'],['widow','Widow'],['shg','In a self-help group'],['jobless','Looking for work']];
 function renderForm(){
   const p=S.prof;
   $('#jobs').innerHTML=JOBS.map(([k,i,l])=>`<button class="job" type="button" data-job="${k}" aria-pressed="${p.job===k}">${ic(i)}<span>${l}</span></button>`).join('');
@@ -974,6 +978,13 @@ function fillFromText(){
   flag('nolpg','no LPG',has('no gas','gas nahi','no lpg','lpg nahi','गैस नहीं'));
   flag('girl','daughter under 10',has('beti','daughter','बेटी'));
   flag('preg','pregnant',has('pregnant','garbhwati','गर्भवती'));
+  flag('sc','SC/ST',has(' sc ','scheduled caste','scheduled tribe','dalit','adivasi','अनुसूचित','आदिवासी','दलित'));
+  flag('obc','OBC',has('obc','पिछड़ा'));
+  flag('minority','minority',has('muslim','christian','sikh','buddhist','jain','parsi','minority','मुस्लिम','ईसाई','सिख','अल्पसंख्यक'));
+  flag('disab','disability',has('disab','divyang','handicap','viklang','दिव्यांग','विकलांग'));
+  flag('widow','widow',has('widow','vidhwa','विधवा'));
+  flag('shg','self-help group',has('self help','self-help',' shg','स्वयं सहायता'));
+  flag('jobless','looking for work',has('berozgar','no job','jobless','unemployed','बेरोज़गार','बेरोजगार'));
   if(!got.length)setStatus($('#yjStatus'),'Could not pick anything out. Use the buttons below.',true);
   else setStatus($('#yjStatus'),'Filled: '+got.join(', ')+'. Correct anything wrong below.');
   save();renderForm();renderSchemes();
@@ -982,39 +993,46 @@ $('#yjFill').addEventListener('click',fillFromText);
 $('#yjMic').addEventListener('click',()=>listen($('#yjMic'),$('#yjStatus'),t=>{$('#about').value=t;fillFromText();}));
 
 let shown=[];
+const CATL=[['money','Money & business'],['farm','Farming'],['health','Health'],['home','Home & energy'],['edu','Education'],['work','Skills & jobs'],['safety','Insurance & pension'],['social','Food & support']];
+const isHi=()=>BoloI18n.code==='hi';
+const sname=s=>isHi()&&s.nh?s.nh:s.n, sben=s=>isHi()&&s.bh?s.bh:s.b;
 function schemeCard({s,r},i){
   const st=r[0]===2?['yes','Likely']:r[0]===1?['maybe','Check']:['no','Not a match'];
-  const why=r[0]?r[1]:'Based on your answers this one does not fit. Change your answers on the left if something is wrong.';
-  return `<article class="sch ${st[0]}" style="animation-delay:${Math.min(i,8)*50}ms"><div class="bd">${ic(s.i)}</div><div><h3>${esc(s.n)} <span class="tag">${st[1]}</span></h3>
-   <p>${esc(s.b)}</p><details><summary>Why, documents, where to apply${ic('chev','chev')}</summary><dl><dt>Why</dt><dd>${esc(why)}</dd><dt>Documents</dt><dd>${esc(s.d)}</dd><dt>Apply at</dt><dd>${esc(s.w)}</dd></dl></details></div></article>`;
+  const why=r[0]?(isHi()&&r[2]?r[2]:r[1]):'Based on your answers this one does not fit. Change your answers on the left if something is wrong.';
+  return `<article class="sch ${st[0]}" style="animation-delay:${Math.min(i,8)*50}ms"><div class="bd">${ic(s.i)}</div><div><h3>${esc(sname(s))} <span class="tag">${st[1]}</span></h3>
+   <p>${esc(sben(s))}</p><details><summary>Why, documents, where to apply${ic('chev','chev')}</summary><dl><dt>Why</dt><dd>${esc(why)}</dd><dt>Documents</dt><dd>${esc(s.d)}</dd><dt>Apply at</dt><dd>${esc(s.w)}</dd></dl></details></div></article>`;
 }
 function renderSchemes(){
   const p=BoloSchemes.normaliseProfile(S.prof);
   const all=BoloSchemes.SCHEMES.map(s=>({s,r:s.r(p)})).sort((a,b)=>b.r[0]-a.r[0]);
+  const inCat=x=>UI.cat==='all'||x.s.c===UI.cat;
   const res=all.filter(x=>x.r[0]>0);shown=res;
   const likely=res.filter(x=>x.r[0]===2),maybe=res.filter(x=>x.r[0]===1);
   $('#schemeCounts').innerHTML=`<span class="y">${likely.length} likely</span><span class="c">${maybe.length} to check</span><span>${all.length-res.length} not a match</span>`;
+  $('#catChips').innerHTML=[['all','All']].concat(CATL).map(([k,l])=>`<button class="chip" type="button" data-cat="${k}" aria-pressed="${UI.cat===k}">${esc(l)}</button>`).join('');
   const q=(UI.sq||'').toLowerCase();
-  const hit=x=>!q||(x.s.n+' '+x.s.b+' '+x.s.w).toLowerCase().includes(q);
+  const hit=x=>inCat(x)&&(!q||(x.s.n+' '+(x.s.nh||'')+' '+x.s.b+' '+(x.s.bh||'')+' '+x.s.w).toLowerCase().includes(q));
   const mb=$('#moreSchemes');let list;
   if(UI.schemeMode==='all'){
     $('#resHead').textContent=`All ${all.length} schemes`;list=all.filter(hit);mb.hidden=true;
   }else{
-    $('#resHead').textContent=likely.length?`${likely.length} scheme${likely.length>1?'s':''} for you`:(maybe.length?'Worth checking':'No matches yet');
+    $('#resHead').textContent=likely.length?(likely.length>1?`${likely.length} schemes for you`:`${likely.length} scheme for you`):(maybe.length?'Worth checking':'No matches yet');
     const base=UI.moreSchemes?res:likely.length?likely:maybe;
-    list=(q?res:base).filter(hit);
+    const filtering=q||UI.cat!=='all';
+    list=(filtering?res:base).filter(hit);
     const hidden=UI.moreSchemes?0:(likely.length?maybe.length:0);
-    mb.hidden=q||!(hidden>0||(UI.moreSchemes&&maybe.length>0&&likely.length>0));
+    mb.hidden=filtering||!(hidden>0||(UI.moreSchemes&&maybe.length>0&&likely.length>0));
     mb.querySelector('span').textContent=UI.moreSchemes?'Show only likely':`Show ${maybe.length} more to check`;
     mb.querySelector('.ic').style.transform=UI.moreSchemes?'rotate(180deg)':'';
   }
-  $('#results').innerHTML=list.length?list.map(schemeCard).join(''):`<p class="hint">${q?'No scheme matches that search.':'Choose what you do on the left.'}</p>`;
+  $('#results').innerHTML=list.length?list.map(schemeCard).join(''):`<p class="hint">${(q||UI.cat!=='all')?'No scheme matches that search.':'Choose what you do on the left.'}</p>`;
 }
+$('#catChips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;UI.cat=b.dataset.cat;renderSchemes();});
 seg('#schemeMode','m',m=>{UI.schemeMode=m;renderSchemes();});
 $('#schemeQ').addEventListener('input',e=>{UI.sq=e.target.value.trim();renderSchemes();});
 $('#moreSchemes').addEventListener('click',()=>{UI.moreSchemes=!UI.moreSchemes;renderSchemes();});
 $('#speakSchemes').addEventListener('click',()=>{
-  const names=shown.filter(x=>x.r[0]===2).map(x=>x.s.n);
+  const names=shown.filter(x=>x.r[0]===2).map(x=>sname(x.s));
   say(names.length?(S.lang.startsWith('hi')?'आप इन योजनाओं के लिए पात्र हो सकते हैं: ':'You may be eligible for: ')+names.join(', '):(S.lang.startsWith('hi')?'अभी कोई पक्की योजना नहीं मिली।':'No sure matches yet.'));
 });
 
@@ -1181,7 +1199,7 @@ $('#apiHealth').addEventListener('click',()=>run('GET /api/health','/api/health'
 /* ---------- shell ---------- */
 $('#lang').innerHTML=LANGS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
 $('#lang').value=S.lang;
-$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();renderKhata();});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;save();BoloI18n.set(S.lang);renderKhata();renderForm();renderSchemes();renderImpact();$('#lang').blur();});
 function showTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===name)));
   document.querySelectorAll('.panel').forEach(p=>{const on=p.id==='p-'+name;p.hidden=!on;p.classList.toggle('show',on);});
@@ -1192,6 +1210,7 @@ const h=(location.hash||'').slice(1);if(['khata','yojana','impact'].includes(h))
 addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(['khata','yojana','impact'].includes(n))showTab(n);});
 
 renderForm();renderKhata();renderSchemes();renderImpact();paintServer();checkHealth();
+BoloI18n.set(S.lang);
 })();
 </script>
 </body>
