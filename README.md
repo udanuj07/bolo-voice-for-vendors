@@ -25,8 +25,12 @@ Millions of vendors track money in their heads or on scraps of paper. They do no
 | Scheme finder | 16 central schemes matched to age, occupation, area, gender and household details |
 | Accuracy tracking | Mark each entry correct or wrong. The Impact tab turns this into a parsing accuracy figure for pilots |
 | Earnings model | Adjustable calculator for subscription and loan-referral revenue |
+| Cloud backup | Optional. Back up the khata with a private Bolo code and restore it on another phone |
+| Lender link | Share a read-only income statement page with a bank or lender (sample data is never shared) |
+| Developer API | Parser and scheme rules exposed as serverless endpoints for bots and partner apps |
+| Design | Apple-style interface with an animated opening, light and dark mode, and a bottom tab bar |
 
-Everything is stored in the browser's `localStorage`. Nothing is sent to a server.
+By default everything is stored in the browser's `localStorage`. Nothing leaves the device unless the user turns on cloud backup or creates a lender link.
 
 ## Run it
 
@@ -36,28 +40,45 @@ Voice input uses the Web Speech API, which works in Chrome and Edge over `https:
 
 ```bash
 git clone <your-repo-url>
-cd bolo
+cd bolo-voice-for-vendors
 npm start        # serves the folder locally (needs Node.js)
 ```
 
 ## Develop
 
-The page is built from two source files so the parser can be tested on its own.
-
 ```
 src/parser.js        Ledger sentence parser (pure functions, no DOM)
-src/template.html    UI, scheme rules, rendering. Contains a /*PARSER*/ placeholder
-build.js             Inlines the parser into the template and writes index.html
-test/parser.test.js  Parser test cases
-index.html           Built output, ready to host
+src/schemes.js       Scheme eligibility rules, shared by the app and the API
+src/template.html    UI and rendering. Placeholders /*PARSER*/ and /*SCHEMES*/
+api/index.js         Serverless backend (one function behind /api/*)
+build.js             Inlines parser and schemes into the template, writes index.html
+test/                Parser, scheme and API tests
+vercel.json          Rewrites /api/:route and sets the microphone Permissions-Policy
 ```
 
 ```bash
 npm run build    # regenerate index.html after editing src/
-npm test         # run the parser tests
+npm test         # parser, scheme and API tests
 ```
 
-Edit files in `src/`, never `index.html` directly.
+Edit files in `src/` and `api/`, never `index.html` directly.
+
+## Backend API
+
+One Vercel serverless function (`api/index.js`) serves these routes. CORS is open for the read and compute routes.
+
+| Route | Purpose |
+|-------|---------|
+| `GET /api/health` | Status, version and whether backup storage is on |
+| `POST /api/parse` | `{"text":"5 kilo aloo becha 200 mein"}` returns ledger entries |
+| `POST /api/schemes` | `{"profile":{"job":"farmer","age":45,"land":true,"area":"rural"}}` returns matching schemes |
+| `PUT /api/sync` | `{"code","entries","profile"}` saves a backup |
+| `GET /api/sync?code=...` | Restores a backup |
+| `GET /api/statement?id=...` | Read-only lender statement page (`&format=json` for data) |
+
+Backup storage uses Upstash Redis through the Vercel Marketplace. Add it under Storage in the Vercel dashboard and connect it to the project; the function reads `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without it, `parse` and `schemes` still work and the backup routes answer 503.
+
+Privacy: a backup is stored under a random 24-character code that lives only on the user's device. The lender link uses a one-way hash of that code, so the link cannot be used to read or change the backup. The statement holds totals only, never individual entries.
 
 ## Deploy
 
@@ -68,7 +89,7 @@ npm i -g vercel
 vercel --prod
 ```
 
-`vercel.json` sets a `Permissions-Policy` header that allows microphone use on your own origin. Or import the repository in the Vercel dashboard with Framework Preset "Other" and no build command.
+`vercel.json` sets a `Permissions-Policy` header that allows microphone use on your own origin. Or import the repository in the Vercel dashboard with Framework Preset "Other", Build Command `node build.js && mkdir -p public && cp index.html public/index.html` and Output Directory `public`.
 
 ## How the parser works
 
