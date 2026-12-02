@@ -341,7 +341,14 @@ function compile() {
   });
   pats.sort((a, b) => b.lit - a.lit);
 }
+const SAMPLE = '5 kilo aloo becha 200 mein';
 function tr(s) {
+  const r = tr0(s);
+  if (code === 'en' || typeof r !== 'string' || r.indexOf(SAMPLE) < 0 || typeof BoloParser === 'undefined') return r;
+  const ex = BoloParser.examples[code];
+  return ex ? r.split(SAMPLE).join(ex[0]) : r;
+}
+function tr0(s) {
   if (code === 'en' || !s) return s;
   const d = D[code]; if (!d) return s;
   if (Object.prototype.hasOwnProperty.call(d, s)) return d[s];
